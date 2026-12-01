@@ -446,11 +446,16 @@ footer #stamp { color: var(--text); }
           var d = x.d;
           return '<li class="deal"><span class="n">' + x.rank + '</span><span class="who"><b>' + esc(d[0]) + '</b><span class="route">' + esc(d[1]) + " → " + esc(d[2]) + '</span></span><span class="fee">£' + d[3] + "m</span></li>";
         }).join("") + "</ol>"
-      : '<div class="empty"><strong>No ' + esc(L.name) + " club in the summer's top 20</strong>Juan's transfer takes for this league show below.</div>";
+      : '<div class="empty"><strong>No ' + esc(L.name) + " club among the summer's biggest deals</strong>Juan's transfer takes for this league show below.</div>";
+    var frees = (T.free || []).filter(function (f) { return f[3].indexOf(league) >= 0; });
+    var freeList = frees.length ? '<section><h3 class="sec">Notable free transfers · ' + esc(L.short) + '</h3><ol class="deals">' + frees.map(function (f) {
+      return '<li class="deal"><span class="n">—</span><span class="who"><b>' + esc(f[0]) + '</b><span class="route">' + esc(f[1]) + " → " + esc(f[2]) + '</span></span><span class="fee">Free</span></li>';
+    }).join("") + "</ol></section>" : "";
+    var srcs = (T.sources || [{ name: T.sourceName, url: T.source }]).map(function (x) { return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.name) + "</a>"; }).join(", ");
     var takes = posts.filter(function (p) { return p.kind === "transfer" && (p.league === league || p.league === "all"); });
     return '<div class="window">The January window opens on 1 January. Until then, these are the summer\'s headline deals and Juan\'s own transfer takes.</div>' +
       '<section><h3 class="sec">' + esc(T.title) + " · " + esc(L.short) + "</h3>" + list +
-      '<p class="note">Rank among all 20 deals across Europe. Source: <a href="' + esc(T.source) + '" target="_blank" rel="noopener">' + esc(T.sourceName) + "</a>.</p></section>" +
+      '<p class="note">Ranked by reported fee across Europe. Sources: ' + srcs + ".</p></section>" + freeList +
       '<section><h3 class="sec">Transfer takes</h3>' + feed(takes, "No transfer takes yet", "Juan's reads on rumours and deals for " + L.name + " will appear here.") + "</section>" +
       composer("transfer");
   }
