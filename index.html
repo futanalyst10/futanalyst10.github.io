@@ -150,6 +150,7 @@ td.pts { font-weight: 700; color: var(--ink); }
 /* transfers */
 .deals { list-style: none; margin: 0; padding: 0; }
 .deal { display: grid; grid-template-columns: 2em 1fr auto; gap: 4px 12px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.deals.plain .deal { grid-template-columns: minmax(0, 1fr) auto; }
 .deal .n { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .deal .who { min-width: 0; }
 .deal .who b { font-weight: 700; color: var(--ink); }
@@ -438,28 +439,28 @@ footer #stamp { color: var(--text); }
     return '<section><h3 class="sec">Standings</h3><div class="tablebox"><table><thead><tr><th>#</th><th class="club">Club</th><th title="Played">P</th><th title="Won">W</th><th title="Drawn">D</th><th title="Lost">L</th><th title="Points">Pts</th><th title="Points per game">PPG</th></tr></thead><tbody>' + rows + "</tbody></table></div>" + legend + "</section>";
   }
 
+  function feeValue(f) {
+    var m = String(f).match(/([£€])\s*([\d.]+)m/);
+    if (/^loan/i.test(f)) return -1;
+    if (!m) return -2;
+    return parseFloat(m[2]) * (m[1] === "€" ? 0.86 : 1);
+  }
   function viewTransfers(L) {
-    var T = data.transfers;
-    var deals = T.deals.map(function (d, i) { return { d: d, rank: i + 1 }; }).filter(function (x) { return x.d[4].indexOf(league) >= 0; });
-    var list = deals.length
-      ? '<ol class="deals">' + deals.map(function (x) {
-          var d = x.d;
-          return '<li class="deal"><span class="n">' + x.rank + '</span><span class="who"><b>' + esc(d[0]) + '</b><span class="route">' + esc(d[1]) + " → " + esc(d[2]) + '</span></span><span class="fee">£' + d[3] + "m</span></li>";
+    var T = data.transfers, all = [];
+    (T.deals || []).forEach(function (d) { all.push({ p: d[0], from: d[1], to: d[2], fee: "£" + d[3] + "m", v: d[3], lg: d[4] }); });
+    (T.more || []).forEach(function (d) { all.push({ p: d[0], from: d[1], to: d[2], fee: d[3], v: feeValue(d[3]), lg: d[4] }); });
+    (T.free || []).forEach(function (d) { all.push({ p: d[0], from: d[1], to: d[2], fee: "Free", v: -2, lg: d[3] }); });
+    var rows = all.filter(function (x) { return x.lg.indexOf(league) >= 0; }).sort(function (a, b) { return b.v - a.v; });
+    var list = rows.length
+      ? '<ol class="deals plain">' + rows.map(function (x) {
+          return '<li class="deal"><span class="who"><b>' + esc(x.p) + '</b><span class="route">' + esc(x.from) + " → " + esc(x.to) + '</span></span><span class="fee">' + esc(x.fee) + "</span></li>";
         }).join("") + "</ol>"
-      : '<div class="empty"><strong>No ' + esc(L.name) + " club among the summer's biggest deals</strong>Juan's transfer takes for this league show below.</div>";
-    var frees = (T.free || []).filter(function (f) { return f[3].indexOf(league) >= 0; });
-    var freeList = frees.length ? '<section><h3 class="sec">Notable free transfers · ' + esc(L.short) + '</h3><ol class="deals">' + frees.map(function (f) {
-      return '<li class="deal"><span class="n">—</span><span class="who"><b>' + esc(f[0]) + '</b><span class="route">' + esc(f[1]) + " → " + esc(f[2]) + '</span></span><span class="fee">Free</span></li>';
-    }).join("") + "</ol></section>" : "";
-    var mores = (T.more || []).filter(function (m) { return m[4].indexOf(league) >= 0; });
-    var moreList = mores.length ? '<section><h3 class="sec">More summer deals · ' + esc(L.short) + '</h3><ol class="deals">' + mores.map(function (m) {
-      return '<li class="deal"><span class="n">—</span><span class="who"><b>' + esc(m[0]) + '</b><span class="route">' + esc(m[1]) + " → " + esc(m[2]) + '</span></span><span class="fee">' + esc(m[3]) + "</span></li>";
-    }).join("") + '</ol><p class="note">Fees as reported, in the currency reported.</p></section>' : "";
-    var srcs = (T.sources || [{ name: T.sourceName, url: T.source }]).map(function (x) { return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.name) + "</a>"; }).join(", ");
+      : '<div class="empty"><strong>No ' + esc(L.name) + " transfers listed yet</strong>Juan's transfer takes for this league show below.</div>";
+    var srcs = (T.sources || [{ name: T.sourceName, url: T.source }]).map(function (x) { return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.url ? x.name : x.name) + "</a>"; }).join(", ");
     var takes = posts.filter(function (p) { return p.kind === "transfer" && (p.league === league || p.league === "all"); });
-    return '<div class="window">The January window opens on 1 January. Until then, these are the summer\'s headline deals and Juan\'s own transfer takes.</div>' +
-      '<section><h3 class="sec">' + esc(T.title) + " · " + esc(L.short) + "</h3>" + list +
-      '<p class="note">Ranked by reported fee across Europe. Sources: ' + srcs + ".</p></section>" + moreList + freeList +
+    return '<div class="window">The January window opens on 1 January. Until then, these are the summer\'s deals and Juan\'s own transfer takes.</div>' +
+      '<section><h3 class="sec">Transfers · ' + esc(L.short) + "</h3>" + list +
+      '<p class="note">Summer 2026 window. Fees as reported, in the currency reported. Sources: ' + srcs + ".</p></section>" +
       '<section><h3 class="sec">Transfer takes</h3>' + feed(takes, "No transfer takes yet", "Juan's reads on rumours and deals for " + L.name + " will appear here.") + "</section>" +
       composer("transfer");
   }
