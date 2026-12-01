@@ -451,11 +451,15 @@ footer #stamp { color: var(--text); }
     var freeList = frees.length ? '<section><h3 class="sec">Notable free transfers · ' + esc(L.short) + '</h3><ol class="deals">' + frees.map(function (f) {
       return '<li class="deal"><span class="n">—</span><span class="who"><b>' + esc(f[0]) + '</b><span class="route">' + esc(f[1]) + " → " + esc(f[2]) + '</span></span><span class="fee">Free</span></li>';
     }).join("") + "</ol></section>" : "";
+    var mores = (T.more || []).filter(function (m) { return m[4].indexOf(league) >= 0; });
+    var moreList = mores.length ? '<section><h3 class="sec">More summer deals · ' + esc(L.short) + '</h3><ol class="deals">' + mores.map(function (m) {
+      return '<li class="deal"><span class="n">—</span><span class="who"><b>' + esc(m[0]) + '</b><span class="route">' + esc(m[1]) + " → " + esc(m[2]) + '</span></span><span class="fee">' + esc(m[3]) + "</span></li>";
+    }).join("") + '</ol><p class="note">Fees as reported, in the currency reported.</p></section>' : "";
     var srcs = (T.sources || [{ name: T.sourceName, url: T.source }]).map(function (x) { return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.name) + "</a>"; }).join(", ");
     var takes = posts.filter(function (p) { return p.kind === "transfer" && (p.league === league || p.league === "all"); });
     return '<div class="window">The January window opens on 1 January. Until then, these are the summer\'s headline deals and Juan\'s own transfer takes.</div>' +
       '<section><h3 class="sec">' + esc(T.title) + " · " + esc(L.short) + "</h3>" + list +
-      '<p class="note">Ranked by reported fee across Europe. Sources: ' + srcs + ".</p></section>" + freeList +
+      '<p class="note">Ranked by reported fee across Europe. Sources: ' + srcs + ".</p></section>" + moreList + freeList +
       '<section><h3 class="sec">Transfer takes</h3>' + feed(takes, "No transfer takes yet", "Juan's reads on rumours and deals for " + L.name + " will appear here.") + "</section>" +
       composer("transfer");
   }

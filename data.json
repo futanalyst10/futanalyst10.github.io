@@ -1989,6 +1989,40 @@
      "epl",
      "la-liga"
     ]
+   ],
+   [
+    "Ibrahima Konaté",
+    "Liverpool",
+    "Real Madrid",
+    [
+     "epl",
+     "la-liga"
+    ]
+   ],
+   [
+    "Denzel Dumfries",
+    "Inter",
+    "Real Madrid",
+    [
+     "serie-a",
+     "la-liga"
+    ]
+   ],
+   [
+    "Andy Robertson",
+    "Liverpool",
+    "Tottenham",
+    [
+     "epl"
+    ]
+   ],
+   [
+    "Robert Lewandowski",
+    "Barcelona",
+    "Chicago Fire",
+    [
+     "la-liga"
+    ]
    ]
   ],
   "sources": [
@@ -2003,7 +2037,159 @@
    {
     "name": "beIN Sports (Bernardo Silva)",
     "url": "https://www.beinsports.com/en-au/football/laliga/articles-video/bernardo-silva-finalises-real-madrid-move-2026-06-17?cat=70"
+   },
+   {
+    "name": "Goal",
+    "url": "https://www.goal.com/en-us/lists/summer-transfer-window-2026-biggest-deals-graded/bltba6505bafe3b2faa"
+   },
+   {
+    "name": "365Scores",
+    "url": "https://www.365scores.com/news/real-madrid-free-transfer-masterclass"
    }
+  ],
+  "more": [
+   [
+    "Nicolas Jackson",
+    "Chelsea",
+    "Aston Villa",
+    "£65m",
+    [
+     "epl"
+    ]
+   ],
+   [
+    "Ollie Watkins",
+    "Aston Villa",
+    "Al-Hilal",
+    "€60m",
+    [
+     "epl"
+    ]
+   ],
+   [
+    "Ezri Konsa",
+    "Aston Villa",
+    "Arsenal",
+    "£55m",
+    [
+     "epl"
+    ]
+   ],
+   [
+    "Mika Godts",
+    "Ajax",
+    "Paris Saint-Germain",
+    "€55m",
+    [
+     "ligue-1"
+    ]
+   ],
+   [
+    "Nico González",
+    "Manchester City",
+    "Newcastle",
+    "£52m",
+    [
+     "epl"
+    ]
+   ],
+   [
+    "Ferran Torres",
+    "Barcelona",
+    "Paris Saint-Germain",
+    "€50m",
+    [
+     "la-liga",
+     "ligue-1"
+    ]
+   ],
+   [
+    "Liam Delap",
+    "Chelsea",
+    "Nottingham Forest",
+    "£50m",
+    [
+     "epl"
+    ]
+   ],
+   [
+    "Cristian Romero",
+    "Tottenham",
+    "Atlético Madrid",
+    "€40m",
+    [
+     "epl",
+     "la-liga"
+    ]
+   ],
+   [
+    "Trevoh Chalobah",
+    "Chelsea",
+    "Como",
+    "€36m",
+    [
+     "epl",
+     "serie-a"
+    ]
+   ],
+   [
+    "Curtis Jones",
+    "Liverpool",
+    "Inter",
+    "€35m",
+    [
+     "epl",
+     "serie-a"
+    ]
+   ],
+   [
+    "Djed Spence",
+    "Tottenham",
+    "Inter",
+    "€30m",
+    [
+     "epl",
+     "serie-a"
+    ]
+   ],
+   [
+    "Pep Chavarría",
+    "Rayo Vallecano",
+    "Chelsea",
+    "£18m",
+    [
+     "la-liga",
+     "epl"
+    ]
+   ],
+   [
+    "Emiliano Martínez",
+    "Aston Villa",
+    "Chelsea",
+    "£7.5m",
+    [
+     "epl"
+    ]
+   ],
+   [
+    "Ronald Araújo",
+    "Barcelona",
+    "Liverpool",
+    "Loan (€55m option)",
+    [
+     "la-liga",
+     "epl"
+    ]
+   ],
+   [
+    "Omar Marmoush",
+    "Manchester City",
+    "Tottenham",
+    "Loan (up to £60m)",
+    [
+     "epl"
+    ]
+   ]
   ]
  }
 }
