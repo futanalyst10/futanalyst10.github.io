@@ -13,6 +13,8 @@
 <title>futanalyst10</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="hero-sm.jpg" media="(max-width: 699px)">
+<link rel="preload" as="image" href="hero.jpg" media="(min-width: 700px)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
 <style>
 /* Layout: cinematic editorial — a full-bleed photograph opens the site, oversized muted grotesk type, tiny uppercase labels, hairlines instead of boxes */
@@ -72,8 +74,8 @@ a { color: var(--ink); }
 
 /* splash */
 .splash { position: relative; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; color: #fff; background: var(--bg); }
-.splash-bg { position: absolute; inset: calc(118px + env(safe-area-inset-top, 0px)) 0 0 0; background-image: url("hero-sm.jpg"); background-size: cover; background-position: 67% 40%; filter: grayscale(.45) brightness(.5) contrast(1.08); transform: scale(1.04); }
-@media (min-width: 700px) { .splash-bg { inset: 0; background-image: url("hero.jpg"); background-position: 50% 35%; } }
+.splash-bg { position: absolute; inset: calc(118px + env(safe-area-inset-top, 0px)) 0 0 0; background-image: url("hero-sm.jpg"), url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCdWFP8zaCQcVzQ1yP+0FhVvk6fjXQRwzToDGhYEdq832TTV0IIWYLmU7iTTZpE/hPPpUF1ciBG3qysg5BFczb600upHK/K3ArWVK8ny7AzMt0H9rAdg1dno97cQ38SpIQCcEUUVvP4kB0/iXT7afTWldPn2nkV5LYIBqJHoTiiirezA//Z"); background-size: cover; background-position: 67% 40%; filter: grayscale(.45) brightness(.5) contrast(1.08); transform: scale(1.04); }
+@media (min-width: 700px) { .splash-bg { inset: 0; background-image: url("hero.jpg"), url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCdWFP8zaCQcVzQ1yP+0FhVvk6fjXQRwzToDGhYEdq832TTV0IIWYLmU7iTTZpE/hPPpUF1ciBG3qysg5BFczb600upHK/K3ArWVK8ny7AzMt0H9rAdg1dno97cQ38SpIQCcEUUVvP4kB0/iXT7afTWldPn2nkV5LYIBqJHoTiiirezA//Z"); background-position: 50% 35%; } }
 .splash::after { content: ""; position: absolute; inset: calc(118px + env(safe-area-inset-top, 0px)) 0 0 0; background: linear-gradient(180deg, rgba(12,11,11,1) 0%, rgba(12,11,11,0) 18%, rgba(12,11,11,0) 60%, rgba(12,11,11,.85) 100%); }
 @media (min-width: 700px) { .splash::after { inset: 0; background: linear-gradient(180deg, rgba(12,11,11,.6) 0%, rgba(12,11,11,0) 30%, rgba(12,11,11,0) 60%, rgba(12,11,11,.85) 100%); } }
 .splash-in { position: relative; z-index: 1; max-width: 1240px; width: 100%; margin: 0 auto; padding: calc(58px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 18px; }
@@ -659,7 +661,7 @@ footer #stamp { color: var(--text); }
     if (p) { $("splash").innerHTML = ""; document.title = p.title + " · futanalyst10"; $("view").innerHTML = viewArticle(p); return; }
     if (league === "about") { $("splash").innerHTML = ""; document.title = "About · futanalyst10"; $("view").innerHTML = viewAbout(); return; }
     document.title = "futanalyst10";
-    if (league === "home") { $("splash").innerHTML = splashHTML(); $("view").innerHTML = viewHome(); armReveals(); updateClock(); return; }
+    if (league === "home") { if (!$("splash").querySelector(".splash")) $("splash").innerHTML = splashHTML(); $("view").innerHTML = viewHome(); armReveals(); updateClock(); return; }
     $("splash").innerHTML = "";
     updateClock();
     var L = data.leagues[league];
@@ -768,6 +770,7 @@ footer #stamp { color: var(--text); }
   try { var dr = JSON.parse(sessionStorage.getItem("fa10-draft") || "null"); if (dr) draft = dr; } catch (e) {}
   draft.league = LEAGUES.indexOf(league) >= 0 ? league : "epl";
   renderRail();
+  if (league === "home" && !article) { document.body.classList.add("is-home"); $("splash").innerHTML = splashHTML(); $("view").innerHTML = ""; }
 
   function getJSON(path) { return fetch(path, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(path); return r.json(); }); }
   var LIVE_URL = "https://futanalyst-data.juanpablobrey.workers.dev/";
@@ -792,13 +795,14 @@ footer #stamp { color: var(--text); }
     if (!data || document.hidden || $("composer")) return;
     getLive().then(function (live) { if (mergeLive(data, live)) { setStamp(); if (!article && league !== "about") render(); } });
   }, 300000);
-  Promise.all([getJSON("data.json"), getJSON("posts.json").catch(function () { return { posts: [] }; }), getLive()]).then(function (res) {
+  var livePromise = getLive();
+  Promise.all([getJSON("data.json"), getJSON("posts.json").catch(function () { return { posts: [] }; })]).then(function (res) {
     data = res[0]; posts = (res[1] && res[1].posts) || [];
-    mergeLive(data, res[2]);
     LEAGUES.forEach(function (id) { if (data.leagues[id]) data.leagues[id]._id = id; });
     assignSlugs();
     setStamp();
     render();
+    livePromise.then(function (live) { if (mergeLive(data, live)) { setStamp(); if (!article && league !== "about" && !$("composer")) render(); } });
   }).catch(function () {
     $("stamp").textContent = "Data unavailable";
     $("view").innerHTML = '<div class="empty"><strong>The match data didn\'t load</strong>Refresh the page to try again.</div>';
