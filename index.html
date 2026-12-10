@@ -7,6 +7,13 @@
 <meta property="og:title" content="futanalyst10">
 <meta property="og:description" content="Europe's top five leagues: scores, tables, transfers and Decrypting Fútbol breakdowns.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://futanalyst.com/">
+<meta property="og:image" content="https://futanalyst.com/og/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="futanalyst10">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://futanalyst.com/">
 <meta name="theme-color" content="#07110c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232346d6'/%3E%3Ctext x='16' y='22' font-family='Arial,sans-serif' font-weight='900' font-size='14' text-anchor='middle' fill='white'%3E10%3C/text%3E%3C/svg%3E">
 <style>:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -307,7 +314,7 @@ footer #stamp { color: var(--text); }
   function fromHash() {
     var h = decodeURIComponent((location.hash || "").replace("#", ""));
     article = null;
-    if (!h) return;
+    if (!h) { if (window.__SLUG__) article = window.__SLUG__; return; }
     if (h === "home" || h === "about" || LEAGUES.indexOf(h) >= 0) league = h;
     else article = h;
   }
@@ -604,7 +611,7 @@ footer #stamp { color: var(--text); }
 
 
   /* ---------- article page ---------- */
-  function articleURL(p) { return location.href.split("#")[0] + "#" + p._slug; }
+  function articleURL(p) { return location.origin + "/" + encodeURIComponent(p._slug) + "/"; }
   function viewArticle(p) {
     var pitch = pitchSVG(p.formation), back = (p.league === "all" ? "epl" : p.league) + "|" + (p.kind === "transfer" ? "transfers" : "analysis");
     var paras = String(p.body || "").split(/\n{2,}/).map(function (para) { return "<p>" + esc(para).replace(/\n/g, "<br>") + "</p>"; }).join("");
@@ -745,6 +752,11 @@ footer #stamp { color: var(--text); }
         navigator.clipboard.writeText(link).then(function () { if (st) st.textContent = "Link copied"; }, fallback);
       } catch (err) { fallback(); }
       return;
+    }
+    if (window.__SLUG__ && (t.dataset.league || t.dataset.goto)) {
+      var to = (t.dataset.league || t.dataset.goto).split("|");
+      if (to[1]) store("fa10-section", to[1]);
+      location.href = "/#" + to[0]; return;
     }
     if (t.dataset.league) { article = null; league = t.dataset.league; if (location.hash !== "#" + league) location.hash = league; render(); return; }
     if (t.dataset.scroll) { var sp = document.querySelector(".splash"); if (sp) window.scrollTo({ top: sp.offsetHeight - 60, behavior: reduceMotion ? "auto" : "smooth" }); return; }
