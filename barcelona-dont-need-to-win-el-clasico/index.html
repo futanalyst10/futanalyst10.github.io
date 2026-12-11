@@ -283,9 +283,9 @@ footer #stamp { color: var(--text); }
 @media (min-width: 761px) { .has-art .wrap { margin-left: auto; margin-right: max(16px, calc((100vw - 920px) / 4)); } }
 main, footer { position: relative; z-index: 1; }
 @media (max-width: 760px) {
-  .league-art { width: 100vw; bottom: auto; height: 78vh; filter: grayscale(.3) brightness(.32) contrast(1.02);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 16%, rgba(0,0,0,.7) 36%, rgba(0,0,0,.35) 62%, transparent 100%);
-            mask-image: linear-gradient(to bottom, transparent 0%, transparent 16%, rgba(0,0,0,.7) 36%, rgba(0,0,0,.35) 62%, transparent 100%); }
+  .league-art { width: 100vw; bottom: auto; height: 78vh; filter: grayscale(.3) brightness(.38) contrast(1.02);
+    -webkit-mask-image: var(--art-mmask, linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.8) 8%, rgba(0,0,0,.6) 45%, transparent 100%));
+            mask-image: var(--art-mmask, linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.8) 8%, rgba(0,0,0,.6) 45%, transparent 100%)); }
 }
 </style>
 </head>
@@ -731,7 +731,12 @@ main, footer { position: relative; z-index: 1; }
       el.style.setProperty("--art-size", Math.round(iw) + "px " + Math.round(ih) + "px");
       el.style.setProperty("--art-pos", Math.round(x) + "px " + Math.round(y) + "px");
     } else {
-      el.style.setProperty("--art-top", "0px");
+      // phones: start the photo just below the menu so faces near the top of a photo are not hidden behind it
+      // (only photos whose face is near the top need this; the others keep the full-height fade from the top of the screen)
+      var low = a[4] < 0.3, rl = document.querySelector(".rail"), mt = low && rl ? Math.max(0, Math.round(rl.getBoundingClientRect().bottom) - 10) : 0;
+      el.style.setProperty("--art-top", mt + "px");
+      if (low) el.style.removeProperty("--art-mmask");
+      else el.style.setProperty("--art-mmask", "linear-gradient(to bottom, transparent 0%, transparent 16%, rgba(0,0,0,.7) 36%, rgba(0,0,0,.35) 62%, transparent 100%)");
       el.style.setProperty("--art-w", "100vw");
       el.style.setProperty("--art-size", "cover");
       el.style.setProperty("--art-pos", Math.round(a[3] * 100) + "% " + Math.round(a[4] * 100) + "%");
