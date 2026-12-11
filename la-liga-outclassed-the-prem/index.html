@@ -325,7 +325,9 @@ main, footer { position: relative; z-index: 1; }
 (function () {
   "use strict";
   var LEAGUES = ["epl", "la-liga", "serie-a", "bundesliga", "ligue-1"];
-  var COMPS = ["ucl"].concat(LEAGUES);   // the rail: the Champions League first, then the five leagues
+  var COMPS = ["ucl"].concat(LEAGUES);
+  // menu names to show before the data has loaded
+  var SHORT = {"ucl": "UCL", "epl": "EPL", "la-liga": "LaLiga", "serie-a": "Serie A", "bundesliga": "Bundesliga", "ligue-1": "Ligue 1"};   // the rail: the Champions League first, then the five leagues
   function isCup(id) { return !!(data && data.leagues[id] && data.leagues[id].format === "cup"); }
   var SECTIONS = [["scores", "Scores"], ["table", "Table"], ["transfers", "Transfers"], ["analysis", "Analysis"]];
   var data = null, posts = [], league = "home", section = "scores", article = null;
@@ -407,7 +409,7 @@ main, footer { position: relative; z-index: 1; }
     if (section === "transfers" && isCup(league)) section = "scores";
     $("leagues").innerHTML = '<button class="lg" role="tab" data-league="home" aria-selected="' + (on === "home") + '">Home</button>' + COMPS.map(function (id) {
       var L = data ? data.leagues[id] : null;
-      return '<button class="lg" role="tab" data-league="' + id + '" aria-selected="' + (id === on) + '">' + esc(L ? L.short : id) + "</button>";
+      return '<button class="lg" role="tab" data-league="' + id + '" aria-selected="' + (id === on) + '">' + esc(L ? L.short : (SHORT[id] || id)) + "</button>";
     }).join("") + '<button class="lg" role="tab" data-league="about" aria-selected="' + (on === "about") + '">About</button>';
     $("tabs").hidden = !!article || league === "home" || league === "about";
     $("tabs").innerHTML = SECTIONS.filter(function (s) { return !(s[0] === "transfers" && isCup(league)); }).map(function (s) {
