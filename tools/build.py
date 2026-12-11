@@ -16,7 +16,7 @@ from datetime import datetime
 SITE = "https://futanalyst.com"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FORCE = "--force" in sys.argv
-LEAGUE = {"epl": "Premier League", "la-liga": "La Liga", "serie-a": "Serie A",
+LEAGUE = {"ucl": "Champions League", "epl": "Premier League", "la-liga": "La Liga", "serie-a": "Serie A",
           "bundesliga": "Bundesliga", "ligue-1": "Ligue 1", "all": "Europe"}
 
 
