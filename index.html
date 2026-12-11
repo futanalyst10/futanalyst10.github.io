@@ -266,7 +266,7 @@ footer #stamp { color: var(--text); }
 /* each league page: a legend of that competition, faded in the empty space left of the content */
 .league-art { position: fixed; top: var(--art-top, 0px); left: 0; bottom: 0; width: var(--art-w, 300px); z-index: 0; pointer-events: none;
   background: var(--art) no-repeat; background-size: var(--art-size, cover); background-position: var(--art-pos, 50% 30%);
-  filter: grayscale(.15) brightness(.58) contrast(1.05); opacity: 0; transition: opacity .45s ease;
+  filter: grayscale(.15) brightness(.58) contrast(1.05); opacity: 0;
   -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.85) 55%, transparent 100%), var(--art-vmask, linear-gradient(to bottom, transparent 0%, #000 9%, #000 72%, transparent 100%));
   -webkit-mask-composite: source-in;
           mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.85) 55%, transparent 100%), var(--art-vmask, linear-gradient(to bottom, transparent 0%, #000 9%, #000 72%, transparent 100%));
@@ -736,6 +736,13 @@ main, footer { position: relative; z-index: 1; }
     el.classList.add("on");
   }
   addEventListener("resize", function () { if (typeof setArt === "function") setArt(); });
+  // load every league photo in the background once the page is up, so switching tabs shows it straight away
+  var artCache = [];
+  addEventListener("load", function () {
+    setTimeout(function () {
+      Object.keys(ART).forEach(function (k) { var im = new Image(); im.decoding = "async"; im.src = ART[k][0]; artCache.push(im); });
+    }, 300);
+  });
 
   function render() {
     setArt();
