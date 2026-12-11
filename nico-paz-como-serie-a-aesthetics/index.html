@@ -270,6 +270,23 @@ footer #stamp { color: var(--text); }
   .splash .clock { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+
+/* each league page: a legend of that competition, faded in the empty space left of the content */
+.league-art { position: fixed; top: var(--art-top, 0px); left: 0; bottom: 0; width: var(--art-w, 300px); z-index: 0; pointer-events: none;
+  background: var(--art) no-repeat; background-size: var(--art-size, cover); background-position: var(--art-pos, 50% 30%);
+  filter: grayscale(.15) brightness(.58) contrast(1.05); opacity: 0; transition: opacity .45s ease;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.85) 55%, transparent 100%), var(--art-vmask, linear-gradient(to bottom, transparent 0%, #000 9%, #000 72%, transparent 100%));
+  -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.85) 55%, transparent 100%), var(--art-vmask, linear-gradient(to bottom, transparent 0%, #000 9%, #000 72%, transparent 100%));
+          mask-composite: intersect; }
+.league-art.on { opacity: var(--art-op, 1); }
+@media (min-width: 761px) { .has-art .wrap { margin-left: auto; margin-right: max(16px, calc((100vw - 920px) / 4)); } }
+main, footer { position: relative; z-index: 1; }
+@media (max-width: 760px) {
+  .league-art { width: 100vw; bottom: auto; height: 78vh; filter: grayscale(.3) brightness(.32) contrast(1.02);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 16%, rgba(0,0,0,.7) 36%, rgba(0,0,0,.35) 62%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, transparent 16%, rgba(0,0,0,.7) 36%, rgba(0,0,0,.35) 62%, transparent 100%); }
+}
 </style>
 </head>
 <body>
@@ -289,6 +306,7 @@ footer #stamp { color: var(--text); }
 
 <div id="splash"></div>
 
+<div class="league-art" id="league-art" aria-hidden="true"></div>
 <main>
   <div class="wrap" id="view">
     <article class="story"><div class="meta"><span class="chip kind">Decrypting Fútbol</span><span class="chip">Serie A</span><span>By Juan Pablo Baquero</span></div><h1 class="story-h">How Nico Paz&#x27;s Como is Singlehandedly Bringing Back Serie A Aesthetics</h1><div class="body story-body"><p>There is something so special about watching Como play football. In a time where football is becoming increasingly robotic, overly structured and obsessed with physicality, Cesc Fàbregas has built a team that genuinely plays beautiful football. And at the centre of it all is Nico Paz. The guy is an absolute magician. Everything about his game screams old-school number 10. The touches, the vision, the composure, the ability to glide past players and pick out passes that most players wouldn&#x27;t even see. He makes football look effortless, and honestly, watching him play is a reminder of what the beautiful game is all about.</p><p>But it&#x27;s not just pretty football without results. Como have been backing it up on the pitch. Their 4-1 demolition of Manchester United was a statement, showing that this isn&#x27;t some small club happy to just participate. They went out and took the game to United, with Paz running the show. And then came the 9-1 win over Lens, another dominant performance that showed just how dangerous this team can be. These aren&#x27;t performances you can simply ignore. Como are playing with an identity, confidence and an attacking freedom that you rarely see from a club of their size.</p><p>What makes Nico Paz so special is that he genuinely feels like a player from another era. He&#x27;s got that classic number 10 aesthetic, constantly finding pockets of space, receiving on the half-turn and making things happen. There&#x27;s no unnecessary rushing, no forcing things, just pure technical quality. Under Fàbregas, he&#x27;s been given the freedom to express himself, and the results show it. It&#x27;s almost poetic seeing a young Argentine playmaker becoming the face of a club on the shores of Lake Como, bringing back memories of the golden era of Italian football. He is simply following the legacy of fellow Argentines in Italy such as Zanetti, Maradona, Veron, Batistuta and Crespo amongst many more.</p><p>And that&#x27;s really the bigger picture here. Serie A has spent years trying to recapture some of the identity that made it the most aesthetically pleasing league in the world. Como might not be single-handedly saving Italian football, but they&#x27;re certainly reminding people what it&#x27;s capable of. The football, the scenery, the atmosphere, the tactics and a genuine time machine in Nico Paz. It&#x27;s almost too perfect. Football doesn&#x27;t always need to be about physical duels and strict soulless systems. Sometimes you just need a number 10 who makes you fall in love with the game again.</p></div></article>
@@ -677,7 +695,53 @@ footer #stamp { color: var(--text); }
   }
   if (!reduceMotion) window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onSplashScroll); } }, { passive: true });
 
+  // one legend per competition: [photo, its width and height, where the face is (fractions across and down)]
+  var ART = {
+    "ucl": ["art/ucl.jpg", 675, 1200, .58, .57], "epl": ["art/epl.jpg", 675, 1090, .50, .67],
+    "la-liga": ["art/la-liga.jpg", 675, 1200, .27, .54, "width"], "serie-a": ["art/serie-a.jpg", 736, 1104, .65, .18],
+    "bundesliga": ["art/bundesliga.jpg", 648, 1200, .58, .24], "ligue-1": ["art/ligue-1.jpg", 736, 920, .30, .23]
+  };
+  // On a computer the photo fills the empty strip left of the content column, below the menu, with the face centred in it.
+  // On a phone it sits behind the top of the page.
+  var ART_FADE = { "epl": .62 };
+  function setArt() {
+    var el = $("league-art"); if (!el) return;
+    var a = !article && ART[league];
+    document.body.classList.toggle("has-art", !!a);
+    if (!a) { el.classList.remove("on"); return; }
+    el.style.setProperty("--art-op", ART_FADE[league] || 1);
+    el.style.setProperty("--art", 'url("' + a[0] + '")');
+    var vw = innerWidth, vh = innerHeight;
+    if (vw > 760) {
+      var rail = document.querySelector(".rail"), top = rail ? Math.max(0, Math.round(rail.getBoundingClientRect().bottom)) : 0;
+      var vl = $("view") ? $("view").getBoundingClientRect().left : (vw - 920) / 2;
+      var H = vh - top, W = Math.max(240, Math.round(vl + 70));
+      var scale = H / a[2], iw = a[1] * scale;
+      if (iw < W || a[5] === "width") { scale = W / a[1]; iw = W; }
+      var ih = a[2] * scale;
+      var x = Math.min(0, Math.max(W - iw, W * 0.42 - a[3] * iw));
+      var y = Math.min(0, Math.max(H - ih, H * 0.4 - a[4] * ih)), vm = null;
+      if (a[5] === "width" && ih < H) {
+        x = 0; y = Math.round(Math.max(0, Math.min(H - ih, H * 0.4 - a[4] * ih)));
+        vm = "linear-gradient(to bottom, transparent " + y + "px, #000 " + (y + 40) + "px, #000 " + Math.round(y + ih * 0.86) + "px, transparent " + Math.round(y + ih) + "px)";
+      }
+      if (vm) el.style.setProperty("--art-vmask", vm); else el.style.removeProperty("--art-vmask");
+      el.style.setProperty("--art-top", top + "px");
+      el.style.setProperty("--art-w", W + "px");
+      el.style.setProperty("--art-size", Math.round(iw) + "px " + Math.round(ih) + "px");
+      el.style.setProperty("--art-pos", Math.round(x) + "px " + Math.round(y) + "px");
+    } else {
+      el.style.setProperty("--art-top", "0px");
+      el.style.setProperty("--art-w", "100vw");
+      el.style.setProperty("--art-size", "cover");
+      el.style.setProperty("--art-pos", Math.round(a[3] * 100) + "% " + Math.round(a[4] * 100) + "%");
+    }
+    el.classList.add("on");
+  }
+  addEventListener("resize", function () { if (typeof setArt === "function") setArt(); });
+
   function render() {
+    setArt();
     renderRail();
     if (!data) return;
     var p = article ? findPost(article) : null;

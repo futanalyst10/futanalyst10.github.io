@@ -270,6 +270,23 @@ footer #stamp { color: var(--text); }
   .splash .clock { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+
+/* each league page: a legend of that competition, faded in the empty space left of the content */
+.league-art { position: fixed; top: var(--art-top, 0px); left: 0; bottom: 0; width: var(--art-w, 300px); z-index: 0; pointer-events: none;
+  background: var(--art) no-repeat; background-size: var(--art-size, cover); background-position: var(--art-pos, 50% 30%);
+  filter: grayscale(.15) brightness(.58) contrast(1.05); opacity: 0; transition: opacity .45s ease;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.85) 55%, transparent 100%), var(--art-vmask, linear-gradient(to bottom, transparent 0%, #000 9%, #000 72%, transparent 100%));
+  -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.85) 55%, transparent 100%), var(--art-vmask, linear-gradient(to bottom, transparent 0%, #000 9%, #000 72%, transparent 100%));
+          mask-composite: intersect; }
+.league-art.on { opacity: var(--art-op, 1); }
+@media (min-width: 761px) { .has-art .wrap { margin-left: auto; margin-right: max(16px, calc((100vw - 920px) / 4)); } }
+main, footer { position: relative; z-index: 1; }
+@media (max-width: 760px) {
+  .league-art { width: 100vw; bottom: auto; height: 78vh; filter: grayscale(.3) brightness(.32) contrast(1.02);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 16%, rgba(0,0,0,.7) 36%, rgba(0,0,0,.35) 62%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, transparent 16%, rgba(0,0,0,.7) 36%, rgba(0,0,0,.35) 62%, transparent 100%); }
+}
 </style>
 </head>
 <body>
@@ -289,6 +306,7 @@ footer #stamp { color: var(--text); }
 
 <div id="splash"></div>
 
+<div class="league-art" id="league-art" aria-hidden="true"></div>
 <main>
   <div class="wrap" id="view">
     <article class="story"><div class="meta"><span class="chip kind">Decrypting Fútbol</span><span class="chip">Premier League</span><span>By Juan Pablo Baquero</span></div><h1 class="story-h">MEDIOCRITY VS AMBITION</h1><div class="body story-body"><p>Two clubs, two completely different approaches to success. Manchester United finished third in the Premier League, secured Champions League football and earned the financial benefits that come with it. Yet, despite returning to Europe&#x27;s biggest competition, questions remain about their ambition in the transfer market. Finishing third should have been the beginning of a serious rebuild, an opportunity to close the gap on the best teams in Europe. Instead, there is a growing concern that United are treating Champions League qualification as an achievement in itself rather than a stepping stone towards something greater. For a club of Manchester United&#x27;s stature, simply returning to the top four cannot be the ultimate objective.</p><p>Meanwhile, Arsenal have demonstrated what sustained ambition actually looks like. Three consecutive second-place finishes could easily have become an excuse to settle, but Mikel Arteta and the club&#x27;s hierarchy refused to accept being nearly men. They continued investing, identifying weaknesses and strengthening positions that could make the difference between competing and actually winning. Rather than accepting that second place was good enough, Arsenal kept pushing until they finally ended their 22-year wait for a Premier League title in the 2025/26 season. Their response to years of disappointment was not complacency; it was further investment and a determination to remain at the top.</p><p>And even after finally lifting the Premier League trophy, Arsenal refused to take their foot off the gas. Their 2026 summer transfer window saw them bring in Bruno Guimarães (£75m), Ezri Konsa (£55m), Christos Tzolis (£34m), Piero Hincapié (£34.5m, permanent after his loan) and Illan Meslier (free). That&#x27;s approximately £198.5 million invested into a squad that had just won the league demonstrating that winning the league was not the destination but another starting point. Arsenal understood that success is temporary if you stop improving. Their recruitment was about building squad depth, maintaining competition for places and ensuring that one successful season could develop into a period of sustained dominance.</p><p>Ultimately, this is the difference between mediocrity and ambition. Manchester United have the resources, history and global stature to compete with Europe&#x27;s elite, but qualification for the Champions League means very little if it isn&#x27;t followed by a genuine commitment to improving the squad. Arsenal spent years finishing second, but instead of accepting that position, they invested in getting better until they reached the summit. One club risks treating progress as the finish line; the other treated repeated disappointment as motivation to go further. The difference isn&#x27;t necessarily how much money you have. It&#x27;s whether you&#x27;re satisfied with where you are or determined to get where you want to be.</p></div></article>
@@ -677,7 +695,53 @@ footer #stamp { color: var(--text); }
   }
   if (!reduceMotion) window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onSplashScroll); } }, { passive: true });
 
+  // one legend per competition: [photo, its width and height, where the face is (fractions across and down)]
+  var ART = {
+    "ucl": ["art/ucl.jpg", 675, 1200, .58, .57], "epl": ["art/epl.jpg", 675, 1090, .50, .67],
+    "la-liga": ["art/la-liga.jpg", 675, 1200, .27, .54, "width"], "serie-a": ["art/serie-a.jpg", 736, 1104, .65, .18],
+    "bundesliga": ["art/bundesliga.jpg", 648, 1200, .58, .24], "ligue-1": ["art/ligue-1.jpg", 736, 920, .30, .23]
+  };
+  // On a computer the photo fills the empty strip left of the content column, below the menu, with the face centred in it.
+  // On a phone it sits behind the top of the page.
+  var ART_FADE = { "epl": .62 };
+  function setArt() {
+    var el = $("league-art"); if (!el) return;
+    var a = !article && ART[league];
+    document.body.classList.toggle("has-art", !!a);
+    if (!a) { el.classList.remove("on"); return; }
+    el.style.setProperty("--art-op", ART_FADE[league] || 1);
+    el.style.setProperty("--art", 'url("' + a[0] + '")');
+    var vw = innerWidth, vh = innerHeight;
+    if (vw > 760) {
+      var rail = document.querySelector(".rail"), top = rail ? Math.max(0, Math.round(rail.getBoundingClientRect().bottom)) : 0;
+      var vl = $("view") ? $("view").getBoundingClientRect().left : (vw - 920) / 2;
+      var H = vh - top, W = Math.max(240, Math.round(vl + 70));
+      var scale = H / a[2], iw = a[1] * scale;
+      if (iw < W || a[5] === "width") { scale = W / a[1]; iw = W; }
+      var ih = a[2] * scale;
+      var x = Math.min(0, Math.max(W - iw, W * 0.42 - a[3] * iw));
+      var y = Math.min(0, Math.max(H - ih, H * 0.4 - a[4] * ih)), vm = null;
+      if (a[5] === "width" && ih < H) {
+        x = 0; y = Math.round(Math.max(0, Math.min(H - ih, H * 0.4 - a[4] * ih)));
+        vm = "linear-gradient(to bottom, transparent " + y + "px, #000 " + (y + 40) + "px, #000 " + Math.round(y + ih * 0.86) + "px, transparent " + Math.round(y + ih) + "px)";
+      }
+      if (vm) el.style.setProperty("--art-vmask", vm); else el.style.removeProperty("--art-vmask");
+      el.style.setProperty("--art-top", top + "px");
+      el.style.setProperty("--art-w", W + "px");
+      el.style.setProperty("--art-size", Math.round(iw) + "px " + Math.round(ih) + "px");
+      el.style.setProperty("--art-pos", Math.round(x) + "px " + Math.round(y) + "px");
+    } else {
+      el.style.setProperty("--art-top", "0px");
+      el.style.setProperty("--art-w", "100vw");
+      el.style.setProperty("--art-size", "cover");
+      el.style.setProperty("--art-pos", Math.round(a[3] * 100) + "% " + Math.round(a[4] * 100) + "%");
+    }
+    el.classList.add("on");
+  }
+  addEventListener("resize", function () { if (typeof setArt === "function") setArt(); });
+
   function render() {
+    setArt();
     renderRail();
     if (!data) return;
     var p = article ? findPost(article) : null;

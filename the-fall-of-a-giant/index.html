@@ -270,6 +270,23 @@ footer #stamp { color: var(--text); }
   .splash .clock { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+
+/* each league page: a legend of that competition, faded in the empty space left of the content */
+.league-art { position: fixed; top: var(--art-top, 0px); left: 0; bottom: 0; width: var(--art-w, 300px); z-index: 0; pointer-events: none;
+  background: var(--art) no-repeat; background-size: var(--art-size, cover); background-position: var(--art-pos, 50% 30%);
+  filter: grayscale(.15) brightness(.58) contrast(1.05); opacity: 0; transition: opacity .45s ease;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.85) 55%, transparent 100%), var(--art-vmask, linear-gradient(to bottom, transparent 0%, #000 9%, #000 72%, transparent 100%));
+  -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.85) 55%, transparent 100%), var(--art-vmask, linear-gradient(to bottom, transparent 0%, #000 9%, #000 72%, transparent 100%));
+          mask-composite: intersect; }
+.league-art.on { opacity: var(--art-op, 1); }
+@media (min-width: 761px) { .has-art .wrap { margin-left: auto; margin-right: max(16px, calc((100vw - 920px) / 4)); } }
+main, footer { position: relative; z-index: 1; }
+@media (max-width: 760px) {
+  .league-art { width: 100vw; bottom: auto; height: 78vh; filter: grayscale(.3) brightness(.32) contrast(1.02);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 16%, rgba(0,0,0,.7) 36%, rgba(0,0,0,.35) 62%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, transparent 16%, rgba(0,0,0,.7) 36%, rgba(0,0,0,.35) 62%, transparent 100%); }
+}
 </style>
 </head>
 <body>
@@ -289,6 +306,7 @@ footer #stamp { color: var(--text); }
 
 <div id="splash"></div>
 
+<div class="league-art" id="league-art" aria-hidden="true"></div>
 <main>
   <div class="wrap" id="view">
     <article class="story"><div class="meta"><span class="chip kind">Decrypting Fútbol</span><span class="chip">Premier League</span><span>By Juan Pablo Baquero</span></div><h1 class="story-h">The Fall of a Giant</h1><div class="body story-body"><p>Manchester United is the biggest club in England, tied for most league titles, and for generations the name represented success, ambition and quality. This was a club where winning wasn&#x27;t an aspiration, it was an expectation. Yet here we are, watching Manchester United sit 19th in the Premier League, potentially dropping to 20th depending on Crystal Palace&#x27;s next result. It genuinely feels like a nightmare. This isn&#x27;t just a bad run of form or another disappointing season; it feels like a club that has completely lost its identity. The standards that once defined Manchester United seem to have slowly disappeared, replaced by a cycle of excuses, failed rebuilds and mediocrity that has somehow become normalised.</p><p>Personally, I became a United fan because of my cousin. He grew up watching Wayne Rooney, Cristiano Ronaldo and a Manchester United side that dominated English football, won Champions Leagues and humiliated teams on a regular basis. For those fans, watching United meant going into a match against a mid-table side with the expectation that their team would comfortably take care of business. You could sit down, enjoy the football and expect a performance. That&#x27;s what Manchester United was supposed to be. Winning titles, competing for everything and making Old Trafford a place teams genuinely feared visiting. That level of dominance is something I never truly experienced myself, but growing up hearing about it makes the current state of the club even more difficult to accept.</p><p>I started watching around 2015, during the era of Rashford, Lingard, Pogba, De Gea and others. Obviously, United weren&#x27;t the same club that had just won title after title under Sir Alex Ferguson, and the Premier League drought had already begun. But at least there was still something to believe in. The club was signing superstars like Pogba and Zlatan, winning European and domestic trophies, competing in title races and, at times, playing genuinely fluid and entertaining football. There was still a sense that United were capable of returning to glory. Even through the inconsistency, the club remained relevant, respected and capable of attracting some of the biggest names in world football. It wasn&#x27;t perfect, but it didn&#x27;t feel completely hopeless either.</p><p>However, after only one league win against a newly promoted team and only one win in the Champions League against Sabah on their UCL debut, the state of the club is not just shameless, it is laughable. The problem becomes even more obvious when you look at the constant managerial turnover. Michael Carrick has now been sacked after previously helping rescue the club from a disastrous season under Ruben Amorim, and now Mauricio Pochettino is the latest man expected to somehow turn everything around. At what point do people start looking beyond the manager? Blaming the man on the touchline has become the easiest scapegoat imaginable, but it does absolutely nothing to address the deeper problems eating away at this club. Ralf Rangnick once described Manchester United as needing &quot;open-heart surgery,&quot; and even Cristiano Ronaldo and others have openly questioned the standards and direction of the club. Yet years later, the same problems remain. Managers arrive, inherit a flawed squad, are expected to compete with the best in Europe, and then get blamed when things inevitably fall apart. How can anyone expect a manager to rebuild a club when he isn&#x27;t properly backed financially or given the players necessary to meet Manchester United&#x27;s standards? You cannot expect success while refusing to invest in the quality required to achieve it. Eventually, the blame has to fall on the people running the club, because changing the manager every couple of years will never fix an institution that is fundamentally broken.</p></div></article>
@@ -677,7 +695,53 @@ footer #stamp { color: var(--text); }
   }
   if (!reduceMotion) window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onSplashScroll); } }, { passive: true });
 
+  // one legend per competition: [photo, its width and height, where the face is (fractions across and down)]
+  var ART = {
+    "ucl": ["art/ucl.jpg", 675, 1200, .58, .57], "epl": ["art/epl.jpg", 675, 1090, .50, .67],
+    "la-liga": ["art/la-liga.jpg", 675, 1200, .27, .54, "width"], "serie-a": ["art/serie-a.jpg", 736, 1104, .65, .18],
+    "bundesliga": ["art/bundesliga.jpg", 648, 1200, .58, .24], "ligue-1": ["art/ligue-1.jpg", 736, 920, .30, .23]
+  };
+  // On a computer the photo fills the empty strip left of the content column, below the menu, with the face centred in it.
+  // On a phone it sits behind the top of the page.
+  var ART_FADE = { "epl": .62 };
+  function setArt() {
+    var el = $("league-art"); if (!el) return;
+    var a = !article && ART[league];
+    document.body.classList.toggle("has-art", !!a);
+    if (!a) { el.classList.remove("on"); return; }
+    el.style.setProperty("--art-op", ART_FADE[league] || 1);
+    el.style.setProperty("--art", 'url("' + a[0] + '")');
+    var vw = innerWidth, vh = innerHeight;
+    if (vw > 760) {
+      var rail = document.querySelector(".rail"), top = rail ? Math.max(0, Math.round(rail.getBoundingClientRect().bottom)) : 0;
+      var vl = $("view") ? $("view").getBoundingClientRect().left : (vw - 920) / 2;
+      var H = vh - top, W = Math.max(240, Math.round(vl + 70));
+      var scale = H / a[2], iw = a[1] * scale;
+      if (iw < W || a[5] === "width") { scale = W / a[1]; iw = W; }
+      var ih = a[2] * scale;
+      var x = Math.min(0, Math.max(W - iw, W * 0.42 - a[3] * iw));
+      var y = Math.min(0, Math.max(H - ih, H * 0.4 - a[4] * ih)), vm = null;
+      if (a[5] === "width" && ih < H) {
+        x = 0; y = Math.round(Math.max(0, Math.min(H - ih, H * 0.4 - a[4] * ih)));
+        vm = "linear-gradient(to bottom, transparent " + y + "px, #000 " + (y + 40) + "px, #000 " + Math.round(y + ih * 0.86) + "px, transparent " + Math.round(y + ih) + "px)";
+      }
+      if (vm) el.style.setProperty("--art-vmask", vm); else el.style.removeProperty("--art-vmask");
+      el.style.setProperty("--art-top", top + "px");
+      el.style.setProperty("--art-w", W + "px");
+      el.style.setProperty("--art-size", Math.round(iw) + "px " + Math.round(ih) + "px");
+      el.style.setProperty("--art-pos", Math.round(x) + "px " + Math.round(y) + "px");
+    } else {
+      el.style.setProperty("--art-top", "0px");
+      el.style.setProperty("--art-w", "100vw");
+      el.style.setProperty("--art-size", "cover");
+      el.style.setProperty("--art-pos", Math.round(a[3] * 100) + "% " + Math.round(a[4] * 100) + "%");
+    }
+    el.classList.add("on");
+  }
+  addEventListener("resize", function () { if (typeof setArt === "function") setArt(); });
+
   function render() {
+    setArt();
     renderRail();
     if (!data) return;
     var p = article ? findPost(article) : null;

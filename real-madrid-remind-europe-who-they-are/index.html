@@ -270,6 +270,23 @@ footer #stamp { color: var(--text); }
   .splash .clock { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+
+/* each league page: a legend of that competition, faded in the empty space left of the content */
+.league-art { position: fixed; top: var(--art-top, 0px); left: 0; bottom: 0; width: var(--art-w, 300px); z-index: 0; pointer-events: none;
+  background: var(--art) no-repeat; background-size: var(--art-size, cover); background-position: var(--art-pos, 50% 30%);
+  filter: grayscale(.15) brightness(.58) contrast(1.05); opacity: 0; transition: opacity .45s ease;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.85) 55%, transparent 100%), var(--art-vmask, linear-gradient(to bottom, transparent 0%, #000 9%, #000 72%, transparent 100%));
+  -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.85) 55%, transparent 100%), var(--art-vmask, linear-gradient(to bottom, transparent 0%, #000 9%, #000 72%, transparent 100%));
+          mask-composite: intersect; }
+.league-art.on { opacity: var(--art-op, 1); }
+@media (min-width: 761px) { .has-art .wrap { margin-left: auto; margin-right: max(16px, calc((100vw - 920px) / 4)); } }
+main, footer { position: relative; z-index: 1; }
+@media (max-width: 760px) {
+  .league-art { width: 100vw; bottom: auto; height: 78vh; filter: grayscale(.3) brightness(.32) contrast(1.02);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 16%, rgba(0,0,0,.7) 36%, rgba(0,0,0,.35) 62%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, transparent 16%, rgba(0,0,0,.7) 36%, rgba(0,0,0,.35) 62%, transparent 100%); }
+}
 </style>
 </head>
 <body>
@@ -289,6 +306,7 @@ footer #stamp { color: var(--text); }
 
 <div id="splash"></div>
 
+<div class="league-art" id="league-art" aria-hidden="true"></div>
 <main>
   <div class="wrap" id="view">
     <article class="story"><div class="meta"><span class="chip kind">Decrypting Fútbol</span><span class="chip">Champions League</span><span>By Juan Pablo Baquero</span></div><h1 class="story-h">Real Madrid Remind Europe Who They Are</h1><div class="body story-body"><p>There are certain nights when Real Madrid remind everyone exactly why they are Real Madrid. Wednesday at the Emirates was one of them. A 4-2 victory over Arsenal, six goals, and a first-half performance that completely dismantled one of Europe&#x27;s most organized defenses. José Mourinho&#x27;s Madrid arrived in London and wasted absolutely no time: Kylian Mbappé opened the scoring after just two minutes, cutting inside and finishing clinically, before Yan Diomande doubled the lead moments later. Arsenal were two goals down inside four minutes, and the Emirates was already in disbelief. This was supposed to be a massive European test for Madrid, but instead they were the ones making it look effortless.</p><p>Arsenal did manage to respond through Martin Ødegaard, briefly giving the home crowd something to believe in. But that hope didn&#x27;t last long. Mbappé produced another moment of brilliance. Valverde sends a pinged ball into Mbappé&#x27;s path, who is left 1v1 with Konsa. He outpaces him while also holding him off and getting his shirt pulled, &quot;Ronaldo Chops&quot; onto his weak foot, leaves Konsa sliding on the ground and slots it beautifully into the bottom corner past Raya. Moments like these are what remind the world that even when he is not being looked at as the best in the world due to his lack of titles recently or current form, he can walk into &quot;Best in the World&quot; conversations whenever he pleases. Viktor Gyökeres pulled another one back with a powerful header from a Declan Rice corner, but Madrid had the final say before half-time. Jude Bellingham found the net after a corner, making it 4-2 and completing a ridiculous first half. Four goals in 45 minutes against a side that had been unbeaten in the competition for so long. It was a statement.</p><p>What stood out most wasn&#x27;t just the scoreline, but the way Madrid managed the game. They were ruthless in transition, clinical in front of goal and composed when Arsenal tried to build momentum. Mbappé was the obvious headline, but the performances around him mattered just as much. Valverde&#x27;s long passing, Camavinga&#x27;s contribution to the second goal, and Bellingham&#x27;s presence all played a part in a performance that showed the depth of Madrid&#x27;s attacking quality. Arsenal had more of the ball in the second half, but struggled to turn possession into genuine chances. Madrid knew exactly when to attack and when to control the game.</p><p>And that&#x27;s the difference with Real Madrid in Europe. You can have the better build-up, the better possession statistics and the louder home crowd, but none of it matters if you cannot handle their quality in the decisive moments. Madrid now have six wins from six in the Champions League league phase and have already secured their place in the last 16. Arsenal, meanwhile, are left with serious questions after a defeat that ended their unbeaten run and exposed some defensive vulnerabilities. Nights like this are a reminder that Madrid don&#x27;t need to dominate every minute to dominate a match. Sometimes all it takes is a few moments of brilliance, and suddenly the entire game belongs to them.</p></div></article>
@@ -677,7 +695,53 @@ footer #stamp { color: var(--text); }
   }
   if (!reduceMotion) window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onSplashScroll); } }, { passive: true });
 
+  // one legend per competition: [photo, its width and height, where the face is (fractions across and down)]
+  var ART = {
+    "ucl": ["art/ucl.jpg", 675, 1200, .58, .57], "epl": ["art/epl.jpg", 675, 1090, .50, .67],
+    "la-liga": ["art/la-liga.jpg", 675, 1200, .27, .54, "width"], "serie-a": ["art/serie-a.jpg", 736, 1104, .65, .18],
+    "bundesliga": ["art/bundesliga.jpg", 648, 1200, .58, .24], "ligue-1": ["art/ligue-1.jpg", 736, 920, .30, .23]
+  };
+  // On a computer the photo fills the empty strip left of the content column, below the menu, with the face centred in it.
+  // On a phone it sits behind the top of the page.
+  var ART_FADE = { "epl": .62 };
+  function setArt() {
+    var el = $("league-art"); if (!el) return;
+    var a = !article && ART[league];
+    document.body.classList.toggle("has-art", !!a);
+    if (!a) { el.classList.remove("on"); return; }
+    el.style.setProperty("--art-op", ART_FADE[league] || 1);
+    el.style.setProperty("--art", 'url("' + a[0] + '")');
+    var vw = innerWidth, vh = innerHeight;
+    if (vw > 760) {
+      var rail = document.querySelector(".rail"), top = rail ? Math.max(0, Math.round(rail.getBoundingClientRect().bottom)) : 0;
+      var vl = $("view") ? $("view").getBoundingClientRect().left : (vw - 920) / 2;
+      var H = vh - top, W = Math.max(240, Math.round(vl + 70));
+      var scale = H / a[2], iw = a[1] * scale;
+      if (iw < W || a[5] === "width") { scale = W / a[1]; iw = W; }
+      var ih = a[2] * scale;
+      var x = Math.min(0, Math.max(W - iw, W * 0.42 - a[3] * iw));
+      var y = Math.min(0, Math.max(H - ih, H * 0.4 - a[4] * ih)), vm = null;
+      if (a[5] === "width" && ih < H) {
+        x = 0; y = Math.round(Math.max(0, Math.min(H - ih, H * 0.4 - a[4] * ih)));
+        vm = "linear-gradient(to bottom, transparent " + y + "px, #000 " + (y + 40) + "px, #000 " + Math.round(y + ih * 0.86) + "px, transparent " + Math.round(y + ih) + "px)";
+      }
+      if (vm) el.style.setProperty("--art-vmask", vm); else el.style.removeProperty("--art-vmask");
+      el.style.setProperty("--art-top", top + "px");
+      el.style.setProperty("--art-w", W + "px");
+      el.style.setProperty("--art-size", Math.round(iw) + "px " + Math.round(ih) + "px");
+      el.style.setProperty("--art-pos", Math.round(x) + "px " + Math.round(y) + "px");
+    } else {
+      el.style.setProperty("--art-top", "0px");
+      el.style.setProperty("--art-w", "100vw");
+      el.style.setProperty("--art-size", "cover");
+      el.style.setProperty("--art-pos", Math.round(a[3] * 100) + "% " + Math.round(a[4] * 100) + "%");
+    }
+    el.classList.add("on");
+  }
+  addEventListener("resize", function () { if (typeof setArt === "function") setArt(); });
+
   function render() {
+    setArt();
     renderRail();
     if (!data) return;
     var p = article ? findPost(article) : null;
