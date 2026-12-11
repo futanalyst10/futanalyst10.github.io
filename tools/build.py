@@ -12,6 +12,7 @@ playwright; skipped for images that already exist unless --force).
 """
 import html, json, os, re, shutil, subprocess, sys
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 SITE = "https://futanalyst.com"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -94,7 +95,7 @@ def main():
         os.makedirs(d, exist_ok=True)
         open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(page)
         cards.append({"slug": slug, "title": title, "league": league,
-                      "date": datetime.fromisoformat(p["date"].replace("Z", "+00:00")).strftime("%b %-d, %Y")})
+                      "date": datetime.fromisoformat(p["date"].replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).strftime("%b %-d, %Y")})
 
     for s in old:
         if s not in slugs and os.path.isdir(os.path.join(ROOT, s)):
