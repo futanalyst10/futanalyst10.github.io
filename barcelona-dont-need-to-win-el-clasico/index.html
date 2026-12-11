@@ -775,15 +775,15 @@ footer #stamp { color: var(--text); }
       if (to[1]) store("fa10-section", to[1]);
       location.href = "/#" + to[0]; return;
     }
-    if (t.dataset.league) { article = null; league = t.dataset.league; if (location.hash !== "#" + league) location.hash = league; render(); return; }
+    if (t.dataset.league) { article = null; league = t.dataset.league; if (location.hash !== "#" + league) location.hash = league; render(); window.scrollTo({ top: 0, behavior: "instant" }); return; }
     if (t.dataset.scroll) { var sp = document.querySelector(".splash"); if (sp) window.scrollTo({ top: sp.offsetHeight - 60, behavior: reduceMotion ? "auto" : "smooth" }); return; }
     if (t.dataset.goto) {
       var parts = t.dataset.goto.split("|");
       article = null; league = parts[0]; section = parts[1] || "scores"; store("fa10-section", section);
       if (location.hash !== "#" + league) location.hash = league;
-      render(); window.scrollTo(0, 0); return;
+      render(); window.scrollTo({ top: 0, behavior: "instant" }); return;
     }
-    if (t.dataset.section) { section = t.dataset.section; store("fa10-section", section); render(); return; }
+    if (t.dataset.section) { section = t.dataset.section; store("fa10-section", section); render(); window.scrollTo({ top: 0, behavior: "instant" }); return; }
     if (t.dataset.ask) { confirmId = t.dataset.ask; render(); return; }
     if (t.dataset.cancel) { confirmId = null; render(); return; }
     if (t.dataset.del) {
