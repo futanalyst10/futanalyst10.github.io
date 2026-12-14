@@ -72,6 +72,7 @@ a { color: var(--ink); }
 .rail { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); transition: background .25s, border-color .25s; }
 .leagues { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; }
 .leagues::-webkit-scrollbar { display: none; }
+a.lg-link { text-decoration: none; display: inline-block; }
 .lg { flex: none; border: 0; background: none; padding: 14px 0 12px; min-height: 44px; color: var(--muted); cursor: pointer; border-bottom: 1px solid transparent; transition: color .15s; }
 .lg:hover { color: var(--ink); }
 .lg[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
@@ -407,7 +408,7 @@ main, footer { position: relative; z-index: 1; }
   function renderRail() {
     var on = article ? "" : league;
     if (section === "transfers" && isCup(league)) section = "scores";
-    $("leagues").innerHTML = '<button class="lg" role="tab" data-league="home" aria-selected="' + (on === "home") + '">Home</button>' + COMPS.map(function (id) {
+    $("leagues").innerHTML = '<button class="lg" role="tab" data-league="home" aria-selected="' + (on === "home") + '">Home</button>' + '<a class="lg lg-link" href="penalties/">Penalties</a>' + COMPS.map(function (id) {
       var L = data ? data.leagues[id] : null;
       return '<button class="lg" role="tab" data-league="' + id + '" aria-selected="' + (id === on) + '">' + esc(L ? L.short : (SHORT[id] || id)) + "</button>";
     }).join("") + '<button class="lg" role="tab" data-league="about" aria-selected="' + (on === "about") + '">About</button>';
@@ -586,6 +587,11 @@ main, footer { position: relative; z-index: 1; }
         '<h2 class="latest-h">' + esc(lead.title) + '</h2><p class="hero-x">' + esc(excerpt(lead.body, 200)) + "</p>" +
         '<a class="cta" href="#' + esc(lead._slug) + '">Read the breakdown</a></section>';
     }
+    var penDay = Math.round((Date.parse(new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date())) - Date.parse("2026-12-14")) / 864e5) + 1;
+    html += '<section class="latest reveal pen-tease"><div class="eyebrow">New · Daily Penalties · Day ' + penDay + '</div>' +
+      '<h2 class="latest-h">Five questions. Obvious answers get saved.</h2>' +
+      '<p class="hero-x">Name a player, club or manager for each penalty. The rarer your answer, the better the shot: down the middle, bottom corner, top bins or a Panenka. A new shootout every day at midnight.</p>' +
+      '<a class="cta" href="penalties/">Take today\'s penalties</a></section>';
     html += '<section class="reveal"><h3 class="sec">Top of the five</h3><div class="rows">' + LEAGUES.map(function (id) {
       var L = data.leagues[id], t = L.table, gap = t[0][5] - t[1][5];
       return '<button class="row-btn" data-goto="' + id + '|table"><span class="r-lg">' + esc(L.short) + '</span><span class="r-main">' + esc(t[0][1]) +

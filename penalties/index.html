@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Penalties · futanalyst10</title>
+<meta name="description" content="Five football questions a day from Europe's top five leagues and the Champions League. Obvious answers get saved. Ball knowledge finds the corner.">
+<link rel="canonical" href="https://futanalyst.com/penalties/">
+<meta property="og:title" content="Daily Penalties · futanalyst10">
+<meta property="og:description" content="Five football questions a day. Obvious answers get saved. Ball knowledge finds the corner.">
+<meta property="og:image" content="https://futanalyst.com/og/penalties.jpg">
+<meta property="og:url" content="https://futanalyst.com/penalties/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #0c0b0b; --sunk: #161414; --ink: #ece7e3; --text: #d6d0cc; --muted: #8e8681; --line: #2a2725; --stone: #c9bab1; --miss: #d9776a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 22px 20px 48px; min-height: 100vh; display: flex; flex-direction: column; }
+.site { margin: -22px -20px 18px; padding: 14px 20px 0; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 5; }
+.site .brand { display: inline-block; text-decoration: none; margin-bottom: 6px; }
+.site .links { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; }
+.site .links::-webkit-scrollbar { display: none; }
+.site .links a { flex: none; padding: 10px 0 11px; color: var(--muted); text-decoration: none; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid transparent; }
+.site .links a:hover, .site .links a.on { color: var(--ink); }
+.site .links a.on { border-bottom-color: var(--ink); }
+.top { display: flex; justify-content: space-between; align-items: baseline; }
+.brand { font-weight: 800; font-size: 1.15rem; letter-spacing: -.05em; text-transform: uppercase; color: var(--stone); }
+.cap { font-weight: 600; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 34px 0 10px; font-weight: 800; font-size: clamp(2.6rem, 12vw, 4rem); line-height: .86; letter-spacing: -.055em; text-transform: uppercase; color: var(--ink); }
+p.lede { margin: 0 0 26px; font-size: 1.05rem; line-height: 1.5; color: var(--text); }
+.rules { list-style: none; margin: 0 0 30px; padding: 0; border-top: 1px solid var(--line); }
+.rules li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
+.rules li span:last-child { color: var(--muted); text-align: right; }
+.btn { appearance: none; border: 0; background: var(--ink); color: var(--bg); font: 800 .85rem/1 "Hanken Grotesk", Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; padding: 18px 24px; border-radius: 999px; cursor: pointer; width: 100%; }
+.btn.ghost { background: none; color: var(--ink); border: 1px solid var(--line); }
+.btn:active { transform: scale(.98); }
+/* goal */
+.pitch { position: relative; margin: 18px 0 14px; }
+svg.goal { width: 100%; height: auto; display: block; }
+#keeper, #kbody, #ball, #spin, #shadow, #netg, #spark, #conf rect { transform-box: fill-box; transform-origin: 50% 50%; }
+#kbody { transform-origin: 50% 100%; }
+.goal { overflow: visible; }
+.verdict { position: absolute; left: 0; right: 0; top: 38%; text-align: center; font-weight: 800; font-size: clamp(1.8rem, 9vw, 2.6rem); letter-spacing: -.05em; text-transform: uppercase; color: var(--ink); opacity: 0; transform: scale(1.3); transition: opacity .2s, transform .35s cubic-bezier(.2,.8,.25,1); text-shadow: 0 4px 30px rgba(0,0,0,.8); pointer-events: none; }
+.verdict.on { opacity: 1; transform: scale(1); }
+.dots { display: flex; gap: 8px; justify-content: center; margin: 4px 0 18px; }
+.dot { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: .9rem; }
+.dot.now { border-color: var(--ink); }
+.kickno { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.timer { font-weight: 800; font-size: 1.1rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.timer.low { color: var(--miss); }
+.bar { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 16px; }
+.bar i { display: block; height: 100%; background: var(--ink); width: 100%; transform-origin: left; }
+.prompt { font-weight: 800; font-size: clamp(1.45rem, 6.4vw, 1.9rem); line-height: 1.02; letter-spacing: -.04em; text-transform: uppercase; color: var(--ink); margin: 0 0 18px; text-wrap: balance; }
+.field { display: flex; gap: 8px; }
+.field input { flex: 1; min-width: 0; background: var(--sunk); border: 1px solid var(--line); color: var(--ink); font: 600 1.05rem "Hanken Grotesk", Arial, sans-serif; padding: 15px 16px; border-radius: 14px; outline: none; }
+.field input:focus { border-color: var(--stone); }
+.field button { width: auto; padding: 0 20px; border-radius: 14px; }
+.hint { min-height: 22px; margin-top: 9px; font-size: .85rem; color: var(--muted); }
+.hint.bad { color: var(--miss); }
+.res { margin-top: 6px; }
+.res h1 { margin-top: 26px; }
+.score { display: flex; gap: 18px; margin: 6px 0 22px; }
+.score div { flex: 1; border-top: 1px solid var(--line); padding-top: 10px; }
+.score b { display: block; font-size: 2rem; font-weight: 800; letter-spacing: -.04em; color: var(--ink); }
+.recap { border-top: 1px solid var(--line); margin-bottom: 26px; }
+.rc { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.rc .q { font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+.rc .a { font-weight: 700; color: var(--ink); }
+.rc .d { font-size: .88rem; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+.share { background: var(--sunk); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; font-size: .95rem; line-height: 1.6; white-space: pre-line; margin-bottom: 12px; color: var(--ink); }
+.foot { margin-top: auto; padding-top: 28px; font-size: .78rem; color: var(--muted); }
+[hidden] { display: none !important; }
+/* phones: keep the question and the answer box above the keyboard */
+body.playing .site { display: none; }
+body.playing .wrap { padding-top: 12px; }
+@media (max-width: 600px) {
+  h1 { margin: 22px 0 8px; font-size: clamp(2.3rem, 11vw, 3.2rem); }
+  p.lede { margin-bottom: 18px; font-size: 1rem; }
+  .rules { margin-bottom: 20px; }
+  .rules li { padding: 8px 0; font-size: .9rem; }
+  .pitch { margin: 6px auto 8px; max-width: 330px; }
+  .dots { margin: 0 0 10px; gap: 6px; }
+  .dot { width: 24px; height: 24px; font-size: .75rem; }
+  .bar { margin-bottom: 12px; }
+  .prompt { font-size: clamp(1.25rem, 5.6vw, 1.6rem); margin-bottom: 12px; }
+}
+@media (max-width: 600px) and (max-height: 720px) { .pitch { max-width: 250px; } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="site" aria-label="futanalyst10">
+    <a class="brand" href="../">Futanalyst10</a>
+    <div class="links"><a href="../">Home</a><a class="on" href="./" aria-current="page">Penalties</a><a href="../#ucl">UCL</a><a href="../#epl">EPL</a><a href="../#la-liga">LaLiga</a><a href="../#serie-a">Serie A</a><a href="../#bundesliga">Bundesliga</a><a href="../#ligue-1">Ligue 1</a><a href="../#about">About</a></div>
+  </nav>
+  <div class="top"><span class="cap">Daily Penalties</span><div class="cap" id="dayno"></div></div>
+
+  <!-- intro -->
+  <section id="intro">
+    <h1>Daily<br>Penalties</h1>
+    <p class="lede">Five football questions. Name one answer for each before the clock runs out. Obvious answers get saved. Ball knowledge finds the corner.</p>
+    <ul class="rules">
+      <li><span>❌ Miss</span><span>Wrong answer or out of time</span></li>
+      <li><span>🧤 Saved</span><span>The answer everyone says</span></li>
+      <li><span>⚽ Down the middle</span><span>Common, but it counts</span></li>
+      <li><span>↘ Bottom corner</span><span>A rarer pick</span></li>
+      <li><span>🔥 Top bins</span><span>A real deep cut</span></li>
+      <li><span>👑 Panenka</span><span>The single best answer on the list</span></li>
+    </ul>
+    <button class="btn" id="start">Today's penalties</button>
+    <button class="btn ghost" id="unl" style="margin-top:10px">Unlimited</button>
+    <div class="foot">Europe's top five leagues and the Champions League. 25 seconds a kick. A wrong guess only costs you time. One daily shootout, new at midnight New York time, then shoot as much as you like in Unlimited. <span id="count"></span>.</div>
+  </section>
+
+  <!-- game -->
+  <section id="game" hidden>
+    <div class="pitch">
+      <svg class="goal" viewBox="0 0 400 230" aria-hidden="true">
+        <defs><pattern id="net" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 0L12 12M12 0L0 12" stroke="#2a2725" stroke-width="1"/></pattern></defs>
+        <g id="crowd" fill="#1c1a19">
+          <circle cx="20" cy="12" r="7"/><circle cx="44" cy="9" r="7"/><circle cx="68" cy="13" r="7"/><circle cx="92" cy="8" r="7"/><circle cx="116" cy="12" r="7"/><circle cx="140" cy="9" r="7"/><circle cx="164" cy="13" r="7"/><circle cx="188" cy="8" r="7"/><circle cx="212" cy="12" r="7"/><circle cx="236" cy="9" r="7"/><circle cx="260" cy="13" r="7"/><circle cx="284" cy="8" r="7"/><circle cx="308" cy="12" r="7"/><circle cx="332" cy="9" r="7"/><circle cx="356" cy="13" r="7"/><circle cx="380" cy="8" r="7"/>
+        </g>
+        <g id="netg"><rect x="40" y="30" width="320" height="150" fill="url(#net)"/></g>
+        <path d="M40 180 V30 H360 V180" fill="none" stroke="#ece7e3" stroke-width="6" stroke-linejoin="round"/>
+        <line x1="0" y1="181" x2="400" y2="181" stroke="#2a2725" stroke-width="2"/>
+        <circle id="rip" cx="0" cy="0" r="6" fill="none" stroke="#ece7e3" stroke-width="2" opacity="0"/>
+        <g id="spark" stroke="#ece7e3" stroke-width="3" stroke-linecap="round" opacity="0">
+          <line x1="0" y1="-10" x2="0" y2="-22"/><line x1="7" y1="-7" x2="16" y2="-16"/><line x1="10" y1="0" x2="22" y2="0"/><line x1="7" y1="7" x2="16" y2="16"/><line x1="0" y1="10" x2="0" y2="22"/><line x1="-7" y1="7" x2="-16" y2="16"/><line x1="-10" y1="0" x2="-22" y2="0"/><line x1="-7" y1="-7" x2="-16" y2="-16"/>
+        </g>
+        <g id="keeper"><g id="kbody">
+          <circle cx="200" cy="104" r="11" fill="#c9bab1"/>
+          <rect x="187" y="118" width="26" height="40" rx="9" fill="#c9bab1"/>
+          <rect id="armL" x="166" y="122" width="22" height="7" rx="3.5" fill="#c9bab1"/>
+          <rect id="armR" x="212" y="122" width="22" height="7" rx="3.5" fill="#c9bab1"/>
+          <rect x="190" y="155" width="8" height="25" rx="4" fill="#c9bab1"/>
+          <rect x="202" y="155" width="8" height="25" rx="4" fill="#c9bab1"/>
+        </g></g>
+        <ellipse id="shadow" cx="200" cy="224" rx="10" ry="3" fill="#000" opacity=".5"/>
+        <g id="ball"><g id="spin"><circle cx="200" cy="214" r="10" fill="#ece7e3"/><path d="M200 207l5 4-2 6h-6l-2-6z" fill="#0c0b0b"/><path d="M191 211l3 2M209 211l-3 2M196 222l1-3M204 222l-1-3" stroke="#0c0b0b" stroke-width="1.6"/></g></g>
+        <g id="conf"></g>
+      </svg>
+      <div class="verdict" id="verdict"></div>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="kickno"><span class="cap" id="kickno">Kick 1 of 5</span><span class="timer" id="timer">25</span></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="prompt" id="prompt"></div>
+    <form class="field" id="form" autocomplete="off">
+      <input id="answer" placeholder="Type a name" autocapitalize="words" spellcheck="false" aria-label="Your answer">
+      <button class="btn" type="submit">Shoot</button>
+    </form>
+    <div class="hint" id="hint"></div>
+  </section>
+
+  <!-- result -->
+  <section id="result" class="res" hidden>
+    <div class="cap" id="rmode">Full time</div>
+    <h1 id="rtitle">4 / 5</h1>
+    <div class="score">
+      <div><span class="cap">Scored</span><b id="rgoals">0</b></div>
+      <div><span class="cap">Top bins</span><b id="rbins">0</b></div>
+      <div><span class="cap">Points</span><b id="rpts">0</b></div>
+    </div>
+    <div class="share" id="share"></div>
+    <button class="btn" id="copy">Copy result</button>
+    <div class="hint" id="copied" style="text-align:center"></div>
+    <h3 class="cap" style="margin:26px 0 0">The deep cuts you could have hit</h3>
+    <div class="recap" id="recap"></div>
+    <button class="btn" id="again">Keep shooting in Unlimited</button>
+    <button class="btn ghost" id="back" style="margin-top:10px">Home</button>
+  </section>
+</div>
+
+<script src="bank.js"></script>
+<script>
+// ---------- today's five penalties ----------
+// tiers: 0 = saved (the obvious one), 1 = down the middle, 2 = bottom corner, 3 = top bins
+// each answer: [name shown, tier, extra accepted spellings...]
+// parse the bank: "Name:tier:alias,alias;..."
+function parse(k) {
+  var list = k.a.split(";").map(function (x) { var p = x.split(":"); return { name: p[0], tier: +p[1], keys: [p[0]].concat(p[2] ? p[2].split(",") : []) }; });
+  var last = {};
+  list.forEach(function (e) { var w = norm(e.name).split(" "); var l = w[w.length - 1]; if (w.length > 1 && l.length > 2) last[l] = (last[l] || 0) + 1; });
+  var explicit = {};
+  list.forEach(function (e) { e.keys = e.keys.map(norm); e.keys.forEach(function (k) { explicit[k] = (explicit[k] || 0) + 1; }); });
+  list.forEach(function (e) { var w = norm(e.name).split(" "); var l = w[w.length - 1]; if (w.length > 1 && last[l] === 1 && !explicit[l]) e.keys.push(l); });
+  return { cat: k.c, q: k.q, a: list };
+}
+var BANKP = (window.BANK || []).map(parse);
+// seeded shuffle so everyone gets the same daily five
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffled(arr, r) { var x = arr.slice(); for (var i = x.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = x[i]; x[i] = x[j]; x[j] = t; } return x; }
+function pickFive(order) { var out = [], cats = {}; order.forEach(function (k) { if (out.length < 5 && !cats[k.cat]) { out.push(k); cats[k.cat] = 1; } }); order.forEach(function (k) { if (out.length < 5 && out.indexOf(k) < 0) out.push(k); }); return out; }
+function nyDate() { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date()); }
+var LAUNCH = "2026-12-14";
+function dayNumber(d) { return Math.round((Date.parse(d) - Date.parse(LAUNCH)) / 864e5) + 1; }
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+var DAY = [], MODE = "daily", TODAY = nyDate(), DAYNO = dayNumber(TODAY);
+function dailyFive() { var seed = 0; for (var i = 0; i < TODAY.length; i++) seed = seed * 31 + TODAY.charCodeAt(i) | 0; return pickFive(shuffled(BANKP, rng(seed))); }
+function unlimitedFive() {
+  var seen = store("dp_seen") || [], fresh = BANKP.filter(function (k) { return seen.indexOf(k.q) < 0; });
+  if (fresh.length < 5) { seen = []; fresh = BANKP.slice(); }
+  var five = pickFive(shuffled(fresh, Math.random));
+  store("dp_seen", seen.concat(five.map(function (k) { return k.q; })));
+  return five;
+}
+var TIERS = [
+  { name: "Saved", icon: "🧤", pts: 0, goal: false, ball: [0, -112], keep: [0, 0] },
+  { name: "Down the middle", icon: "⚽", pts: 40, goal: true, ball: [0, -70], keep: [-95, 6] },
+  { name: "Bottom corner", icon: "↘️", pts: 70, goal: true, ball: [128, -52], keep: [-95, 6] },
+  { name: "Top bins", icon: "🔥", pts: 100, goal: true, ball: [-138, -158], keep: [90, 4] },
+  { name: "Panenka", icon: "👑", pts: 200, goal: true, ball: [0, -150], keep: [110, 8], chip: true }
+];
+var MISS = { name: "Miss", icon: "❌", pts: 0, goal: false, ball: [70, -228], keep: [0, 0] };
+var SECS = 25;
+
+function norm(s) {
+  var t = (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\u00f8/g, "o").replace(/\u00df/g, "ss").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  t = t.replace(/\butd\b/g, "united").replace(/^man /, "manchester ").replace(/munchen|muenchen/g, "munich");
+  if (t === "manchester u" || t === "manu" || t === "mufc") t = "manchester united";
+  return t;
+}
+// forgiving spelling: typos are allowed on longer names, short names must be exact
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 3) return 9;
+  var d = [], i, j;
+  for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+  for (j = 0; j <= b.length; j++) d[0][j] = j;
+  for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+function allow(n) { return n <= 4 ? 0 : n <= 8 ? 1 : n <= 12 ? 2 : 3; }
+var FILLER = /^(fc|ac|as|afc|cf|sc|the|club|real club) | (fc|cf|afc)$/g;
+function squash(s) { return s.replace(FILLER, "").replace(/ /g, ""); }
+function find(kick, text) {
+  var t = norm(text); if (!t) return null;
+  var ts = squash(t), best = null, bestD = 99, tie = false;
+  for (var i = 0; i < kick.a.length; i++) {
+    var e = kick.a[i];
+    for (var k = 0; k < e.keys.length; k++) {
+      var key = e.keys[k];
+      if (key === t || squash(key) === ts) return e;
+      var d = lev(ts, squash(key));
+      if (d <= allow(squash(key).length)) {
+        if (d < bestD) { best = e; bestD = d; tie = false; }
+        else if (d === bestD && best !== e) tie = true;
+      }
+    }
+  }
+  return tie ? null : best;
+}
+var $ = function (id) { return document.getElementById(id); };
+var state, timerId, t0, busy;
+
+function show(id) { ["intro", "game", "result"].forEach(function (s) { $(s).hidden = s !== id; }); document.body.classList.toggle("playing", id === "game"); window.scrollTo(0, 0); }
+function dots() {
+  $("dots").innerHTML = DAY.map(function (_, i) {
+    var r = state.res[i];
+    return '<div class="dot' + (i === state.i && !r ? " now" : "") + '">' + (r ? r.t.icon : "") + "</div>";
+  }).join("");
+}
+// ---------- shot animations ----------
+var ANIMS = [];
+function A(id, frames, opts) { var el = typeof id === "string" ? $(id) : id; var an = el.animate(frames, Object.assign({ fill: "forwards", easing: "cubic-bezier(.2,.8,.25,1)" }, opts)); ANIMS.push(an); return an; }
+function resetPitch() {
+  ANIMS.forEach(function (a) { a.cancel(); }); ANIMS = [];
+  $("conf").innerHTML = "";
+}
+function T(x, y, extra) { return "translate(" + x + "px," + y + "px)" + (extra || ""); }
+// ball path from the spot (200,214) through waypoints; dx,dy are offsets from the spot
+function flight(points, dur, ease) {
+  A("ball", points.map(function (p, i) { return { transform: T(p[0], p[1], " scale(" + (p[2] || 1) + ")"), offset: p[3] }; }), { duration: dur, easing: ease || "cubic-bezier(.15,.75,.3,1)" });
+  A("spin", [{ transform: "rotate(0deg)" }, { transform: "rotate(" + (points.length > 2 ? 900 : 720) + "deg)" }], { duration: dur, easing: "ease-out" });
+  A("shadow", [{ opacity: .5, transform: "scale(1)" }, { opacity: 0, transform: "scale(.3)" }], { duration: dur * .5 });
+}
+function dive(x, y, rot, delay, dur) {
+  A("keeper", [{ transform: T(0, 0) }, { transform: T(x, y) }], { duration: dur || 420, delay: delay || 0, easing: "cubic-bezier(.3,.7,.3,1)" });
+  A("kbody", [{ transform: "rotate(0deg)" }, { transform: "rotate(" + rot + "deg)" }], { duration: dur || 420, delay: delay || 0, easing: "cubic-bezier(.3,.7,.3,1)" });
+}
+function ripple(x, y, delay) {
+  $("rip").setAttribute("cx", x); $("rip").setAttribute("cy", y);
+  A("rip", [{ opacity: .9, r: 4 }, { opacity: 0, r: 46 }], { duration: 650, delay: delay, easing: "ease-out" });
+  A("netg", [{ transform: "scale(1)" }, { transform: "scale(1.018)", offset: .25 }, { transform: "scale(.995)", offset: .6 }, { transform: "scale(1)" }], { duration: 600, delay: delay });
+}
+function shake(delay, power) {
+  var p = power || 4;
+  A(document.querySelector(".pitch"), [{ transform: T(0, 0) }, { transform: T(-p, p / 2) }, { transform: T(p, -p / 2) }, { transform: T(-p / 2, p / 3) }, { transform: T(0, 0) }], { duration: 320, delay: delay, easing: "linear" });
+}
+function sparks(x, y, delay) {
+  $("spark").setAttribute("transform", "translate(" + x + " " + y + ")");
+  A("spark", [{ opacity: 1, transform: "scale(.4)" }, { opacity: 0, transform: "scale(1.6)" }], { duration: 520, delay: delay, easing: "ease-out" });
+}
+function confetti(delay) {
+  var g = $("conf"), cols = ["#ece7e3", "#c9bab1", "#8e8681"];
+  for (var i = 0; i < 26; i++) {
+    var r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    r.setAttribute("x", 196); r.setAttribute("y", 110); r.setAttribute("width", 6); r.setAttribute("height", 10); r.setAttribute("rx", 1.5);
+    r.setAttribute("fill", cols[i % 3]); g.appendChild(r);
+    var ang = (i / 26) * Math.PI * 2, dist = 90 + (i * 37) % 70;
+    A(r, [{ transform: "translate(0,0) rotate(0deg)", opacity: 1 }, { transform: "translate(" + Math.cos(ang) * dist + "px," + (Math.sin(ang) * dist * .6 + 70) + "px) rotate(" + (i * 97 % 720) + "deg)", opacity: 0 }], { duration: 1300, delay: delay + (i % 5) * 25, easing: "cubic-bezier(.1,.7,.3,1)" });
+  }
+}
+function crowd(delay, big) {
+  A("crowd", [{ transform: T(0, 0) }, { transform: T(0, big ? -5 : -3) }, { transform: T(0, 0) }, { transform: T(0, big ? -4 : -2) }, { transform: T(0, 0) }], { duration: 600, delay: delay, easing: "ease-in-out" });
+}
+// each outcome returns when the verdict should appear (ms)
+var SHOTS = {
+  Miss: function () {
+    dive(-80, 8, -65, 60);
+    flight([[0, 0], [40, -150, .8, .55], [90, -232, .55]], 650, "cubic-bezier(.2,.6,.4,1)");
+    crowd(520, false);
+    return 600;
+  },
+  Saved: function () {
+    dive(-52, -4, -38, 40, 360);
+    flight([[0, 0], [-50, -100, .9]], 380);
+    A("ball", [{ transform: T(-50, -100, " scale(.9)") }, { transform: T(-150, -40, " scale(.85)"), offset: .5 }, { transform: T(-185, -10, " scale(.8)") }], { duration: 520, delay: 380, easing: "cubic-bezier(.2,.7,.4,1)" });
+    shake(380, 2);
+    return 420;
+  },
+  "Down the middle": function () {
+    dive(95, 6, 72, 80);
+    flight([[0, 0], [0, -74, .82]], 430);
+    ripple(200, 140, 420); shake(420, 3); crowd(440, false);
+    return 470;
+  },
+  "Bottom corner": function () {
+    dive(-95, 6, -72, 80);
+    flight([[0, 0], [70, -40, .9, .5], [128, -56, .8]], 470);
+    ripple(328, 158, 460); shake(460, 4); crowd(470, true);
+    return 500;
+  },
+  "Top bins": function () {
+    dive(-90, -24, -80, 120, 380);
+    flight([[0, 0], [-60, -110, .9, .45], [-138, -160, .75]], 520, "cubic-bezier(.1,.8,.25,1)");
+    sparks(62, 54, 500); ripple(62, 54, 500); shake(500, 6); crowd(520, true);
+    return 540;
+  },
+  Panenka: function () {
+    dive(110, 8, 80, 0, 380);
+    flight([[0, 0], [0, -150, 1.25, .5], [0, -92, .85]], 1150, "cubic-bezier(.45,.05,.35,1)");
+    ripple(200, 122, 1100); confetti(1120); shake(1120, 3); crowd(1140, true);
+    return 1150;
+  }
+};
+function kick() {
+  var k = DAY[state.i]; busy = false;
+  resetPitch();
+  $("verdict").className = "verdict"; $("verdict").textContent = "";
+  $("kickno").textContent = "Kick " + (state.i + 1) + " of 5 · " + k.cat;
+  $("prompt").textContent = k.q;
+  $("answer").value = ""; $("answer").disabled = false; $("hint").textContent = ""; $("hint").className = "hint";
+  dots();
+  setTimeout(function () { $("answer").focus(); }, 50);
+  t0 = Date.now(); clearInterval(timerId); timerId = setInterval(tick, 100); tick();
+}
+function tick() {
+  var left = Math.max(0, SECS - (Date.now() - t0) / 1000);
+  $("timer").textContent = Math.ceil(left); $("timer").className = "timer" + (left <= 5 ? " low" : "");
+  $("bar").style.transform = "scaleX(" + left / SECS + ")";
+  if (left <= 0) shoot(null);
+}
+function shoot(entry) {
+  if (busy) return; busy = true; clearInterval(timerId);
+  $("answer").disabled = true;
+  var t = entry ? TIERS[entry.tier] : MISS;
+  state.res[state.i] = { t: t, ti: entry ? entry.tier : -1, name: entry ? entry.name : null };
+  var when = (SHOTS[t.name] || SHOTS.Miss)();
+  setTimeout(function () {
+    $("verdict").textContent = t.name + (entry ? "" : "");
+    $("verdict").className = "verdict on";
+    $("hint").textContent = entry ? entry.name + (t.goal ? " · +" + t.pts : " · the keeper read it") : "Out of time";
+  }, when);
+  dots();
+  setTimeout(function () { state.i++; state.i < DAY.length ? kick() : finish(); }, when + 1500);
+  if (MODE === "daily") store("dp_day_" + TODAY, { res: state.res.map(function (r) { return { ti: r.ti, name: r.name }; }), done: false });
+}
+$("form").addEventListener("submit", function (ev) {
+  ev.preventDefault(); if (busy) return;
+  var v = $("answer").value; if (!norm(v)) { $("hint").textContent = "Type a name first"; $("hint").className = "hint bad"; return; }
+  var e = find(DAY[state.i], v);
+  if (e) shoot(e);
+  else { $("hint").textContent = "Not on our list. Try another, the clock's running."; $("hint").className = "hint bad"; $("answer").select(); }
+});
+$("answer").addEventListener("focus", function () { setTimeout(function () { $("kickno").scrollIntoView({ block: "start", behavior: "smooth" }); }, 250); });
+$("answer").addEventListener("input", function () { if ($("hint").className.indexOf("bad") > -1) { $("hint").textContent = ""; $("hint").className = "hint"; } });
+
+function tierOf(ti) { return ti < 0 ? MISS : TIERS[ti]; }
+function finish() {
+  var goals = 0, bins = 0, pts = 0, pens = 0;
+  state.res.forEach(function (r) { if (r.t.goal) goals++; if (r.t === TIERS[3] || r.t === TIERS[4]) bins++; if (r.t === TIERS[4]) pens++; pts += r.t.pts; });
+  $("rtitle").textContent = goals + " / 5";
+  $("rgoals").textContent = goals; $("rbins").textContent = bins; $("rpts").textContent = pts;
+  var line = state.res.map(function (r) { return r.t.icon; }).join("");
+  var head = MODE === "daily" ? "Daily Penalties #" + DAYNO : "Daily Penalties · Unlimited";
+  $("share").textContent = head + "\n" + line + "\n" + goals + "/5 · " + pts + " pts" + (pens ? " · " + pens + " Panenka" + (pens > 1 ? "s" : "") : "") + (bins - pens ? " · " + (bins - pens) + " top bins" : "") + "\nfutanalyst.com/penalties";
+  $("recap").innerHTML = DAY.map(function (k, i) {
+    var r = state.res[i], pk = k.a.filter(function (e) { return e.tier === 4; }).map(function (e) { return e.name; }), deep = k.a.filter(function (e) { return e.tier === 3; }).map(function (e) { return e.name; });
+    if (!deep.length) deep = k.a.filter(function (e) { return e.tier === 2; }).map(function (e) { return e.name; });
+    return '<div class="rc"><div class="q">' + (i + 1) + ". " + esc(k.q) + '</div><div class="a">' + r.t.icon + " " + esc(r.name || "No answer") + " · " + r.t.name + '</div><div class="d">' + (pk.length ? "👑 Panenka: " + esc(pk.join(", ")) + "<br>" : "") + "Top bins: " + esc(deep.join(", ")) + "</div></div>";
+  }).join("");
+  $("rmode").textContent = MODE === "daily" ? "Full time · Day " + DAYNO : "Full time · Unlimited";
+  $("again").textContent = MODE === "daily" ? "Keep shooting in Unlimited" : "Next five penalties";
+  $("back").hidden = false;
+  if (MODE === "daily") store("dp_day_" + TODAY, { res: state.res.map(function (r) { return { ti: r.ti, name: r.name }; }), done: true });
+  show("result");
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+$("copy").addEventListener("click", function () {
+  var txt = $("share").textContent;
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { $("copied").textContent = "Copied. Send it to the group chat."; }, function () { $("copied").textContent = "Couldn't copy here. Long-press the box above instead."; });
+});
+function begin(mode) {
+  MODE = mode; DAY = mode === "daily" ? dailyFive() : unlimitedFive();
+  $("dayno").textContent = mode === "daily" ? "Day " + DAYNO : "Unlimited";
+  if (mode === "daily") {
+    var saved = store("dp_day_" + TODAY);
+    if (saved && saved.done) { state = { i: 5, res: saved.res.map(function (r) { return { t: tierOf(r.ti), ti: r.ti, name: r.name }; }) }; finish(); return; }
+    if (saved && saved.res && saved.res.length) { state = { i: saved.res.length, res: saved.res.map(function (r) { return { t: tierOf(r.ti), ti: r.ti, name: r.name }; }) }; show("game"); state.i < 5 ? kick() : finish(); return; }
+  }
+  state = { i: 0, res: [] }; show("game"); kick();
+}
+$("start").addEventListener("click", function () { begin("daily"); });
+$("unl").addEventListener("click", function () { begin("unlimited"); });
+$("again").addEventListener("click", function () { begin("unlimited"); });
+$("back").addEventListener("click", function () { $("dayno").textContent = "Day " + DAYNO; var s = store("dp_day_" + TODAY); if (s && s.done) $("start").textContent = "See today's result"; show("intro"); });
+(function () { var s = store("dp_day_" + TODAY); if (s && s.done) $("start").textContent = "See today's result"; $("count").textContent = BANKP.length + " questions in the bank"; })();
+</script>
+</body>
+</html>

@@ -105,6 +105,7 @@ def main():
     # sitemap + robots
     latest = max((p.get("date") or "")[:10] for p in posts)
     urls = ['  <url><loc>%s/</loc><lastmod>%s</lastmod></url>' % (SITE, latest)]
+    urls += ['  <url><loc>%s/penalties/</loc></url>' % SITE]
     urls += ['  <url><loc>%s/%s/</loc><lastmod>%s</lastmod></url>' % (SITE, p["slug"], (p.get("date") or "")[:10]) for p in posts]
     open(os.path.join(ROOT, "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n")

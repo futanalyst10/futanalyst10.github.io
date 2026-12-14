@@ -25,6 +25,22 @@ h1{margin:14px 0 0;font-weight:800;line-height:.9;letter-spacing:-.05em;text-tra
 `;
 
 function cardHTML(c) {
+  if (c.slug === "penalties") {
+    const dots = Array.from({length:5},(_,i)=>`<circle cx="${i*44}" cy="0" r="15" fill="${i<3?'#ece7e3':'none'}" stroke="#ece7e3" stroke-width="3"/>`).join("");
+    return `<div class="c"><div class="bg" style="filter:grayscale(.7) brightness(.3) contrast(1.08)"></div><div class="sh"></div>
+      <svg style="position:absolute;right:70px;top:120px" width="420" height="300" viewBox="0 0 420 300">
+        <rect x="20" y="10" width="380" height="190" fill="none" stroke="#ece7e3" stroke-width="8"/>
+        <g stroke="#2a2725" stroke-width="2">${Array.from({length:18},(_,i)=>`<line x1="${24+i*21}" y1="14" x2="${24+i*21}" y2="196"/>`).join("")}${Array.from({length:9},(_,i)=>`<line x1="24" y1="${14+i*21}" x2="396" y2="${14+i*21}"/>`).join("")}</g>
+        <line x1="0" y1="200" x2="420" y2="200" stroke="#2a2725" stroke-width="3"/>
+        <g fill="#c9bab1"><circle cx="150" cy="120" r="16"/><rect x="138" y="138" width="24" height="44" rx="8"/><rect x="104" y="140" width="92" height="10" rx="5" transform="rotate(-18 150 145)"/></g>
+        <circle cx="355" cy="45" r="15" fill="#ece7e3"/>
+        <g transform="translate(122,262)">${dots}</g>
+      </svg>
+      <div class="top"><div class="brand">Futanalyst10</div><div class="cap" style="text-align:right;line-height:1.35">New daily game<br><span style="color:#c9bab1">Top five leagues · UCL</span></div></div>
+      <div class="mid" style="right:520px;bottom:130px"><div class="cap" style="color:#c9bab1">Five kicks a day</div><h1 style="font-size:112px">Daily Penalties</h1>
+      <div class="cap" style="margin-top:22px;font-size:22px;letter-spacing:.05em">Obvious answers get saved</div></div>
+      <div class="foot"><span class="cap">futanalyst.com/penalties</span><span class="cap" style="color:#c9bab1">Ball knowledge finds the corner</span></div></div>`;
+  }
   if (c.slug === "home") {
     return `<div class="c"><div class="bg" style="filter:grayscale(.45) brightness(.55) contrast(1.08)"></div><div class="sh" style="background:linear-gradient(90deg,rgba(12,11,11,.9) 0%,rgba(12,11,11,.2) 60%)"></div>
       <div class="mid" style="bottom:130px"><div class="cap" style="color:#c9bab1">Decrypting Fútbol</div>
