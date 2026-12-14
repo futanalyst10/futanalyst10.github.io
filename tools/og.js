@@ -9,7 +9,10 @@ const cards = JSON.parse(process.argv[3]);
 const hero = "data:image/jpeg;base64," + fs.readFileSync(path.join(root, "hero.jpg")).toString("base64");
 const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-const CSS = `
+// HGFONT: embed Hanken Grotesk so cards never fall back to Arial
+const FD = path.join(__dirname, "fonts");
+const FONTS = fs.existsSync(FD) ? fs.readdirSync(FD).filter((f) => f.endsWith(".woff2")).map((f) => `@font-face{font-family:'Hanken Grotesk';font-weight:${f.match(/-(\d00)-/)[1]};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(FD, f)).toString("base64")}) format('woff2')}`).join("") : "";
+const CSS = FONTS + `
 *{box-sizing:border-box}body{margin:0}
 .c{width:1200px;height:630px;position:relative;overflow:hidden;background:#0c0b0b;color:#ece7e3;
   font-family:'Hanken Grotesk','Inter Display','Inter',sans-serif}
