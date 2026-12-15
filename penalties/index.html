@@ -187,7 +187,7 @@ function parse(k) {
   var explicit = {};
   list.forEach(function (e) { e.keys = e.keys.map(norm); e.keys.forEach(function (k) { explicit[k] = (explicit[k] || 0) + 1; }); });
   list.forEach(function (e) { var w = norm(e.name).split(" "); var l = w[w.length - 1]; if (w.length > 1 && last[l] === 1 && !explicit[l]) e.keys.push(l); });
-  return { cat: k.c, q: k.q, a: list };
+  return { cat: k.c, q: k.q, a: list, since: k.since };
 }
 var BANKP = (window.BANK || []).map(parse);
 // seeded shuffle so everyone gets the same daily five
@@ -199,10 +199,16 @@ var LAUNCH = "2026-12-14";
 function dayNumber(d) { return Math.round((Date.parse(d) - Date.parse(LAUNCH)) / 864e5) + 1; }
 function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 var DAY = [], MODE = "daily", TODAY = nyDate(), DAYNO = dayNumber(TODAY);
-function dailyFive() { var seed = 0; for (var i = 0; i < TODAY.length; i++) seed = seed * 31 + TODAY.charCodeAt(i) | 0; return pickFive(shuffled(BANKP, rng(seed))); }
+function dailyFive() { var seed = 0; for (var i = 0; i < TODAY.length; i++) seed = seed * 31 + TODAY.charCodeAt(i) | 0; return pickFive(shuffled(BANKP.filter(function (k) { return !k.since || k.since <= TODAY; }), rng(seed))); }
 function unlimitedFive() {
-  var seen = store("dp_seen") || [], fresh = BANKP.filter(function (k) { return seen.indexOf(k.q) < 0; });
-  if (fresh.length < 5) { seen = []; fresh = BANKP.slice(); }
+  // never repeat a question until the whole bank has been seen, never serve today's daily five,
+  // and after a full cycle keep the last 20 you saw out of the next rounds
+  var seen = store("dp_seen") || [], daily = dailyFive().map(function (k) { return k.q; });
+  var fresh = BANKP.filter(function (k) { return seen.indexOf(k.q) < 0 && daily.indexOf(k.q) < 0; });
+  if (fresh.length < 5) {
+    seen = seen.slice(-20);
+    fresh = BANKP.filter(function (k) { return seen.indexOf(k.q) < 0 && daily.indexOf(k.q) < 0; });
+  }
   var five = pickFive(shuffled(fresh, Math.random));
   store("dp_seen", seen.concat(five.map(function (k) { return k.q; })));
   return five;
