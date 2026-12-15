@@ -201,17 +201,37 @@ function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage
 var DAY = [], MODE = "daily", TODAY = nyDate(), DAYNO = dayNumber(TODAY);
 function dailyFive() { var seed = 0; for (var i = 0; i < TODAY.length; i++) seed = seed * 31 + TODAY.charCodeAt(i) | 0; return pickFive(shuffled(BANKP.filter(function (k) { return !k.since || k.since <= TODAY; }), rng(seed))); }
 function unlimitedFive() {
-  // never repeat a question until the whole bank has been seen, never serve today's daily five,
-  // and after a full cycle keep the last 20 you saw out of the next rounds
-  var seen = store("dp_seen") || [], daily = dailyFive().map(function (k) { return k.q; });
-  var fresh = BANKP.filter(function (k) { return seen.indexOf(k.q) < 0 && daily.indexOf(k.q) < 0; });
-  if (fresh.length < 5) {
-    seen = seen.slice(-20);
-    fresh = BANKP.filter(function (k) { return seen.indexOf(k.q) < 0 && daily.indexOf(k.q) < 0; });
+  // Weighted draw: fresh questions are most likely, recent ones are rare (never the last two rounds),
+  // and questions that already appeared together are pushed apart so the same set never comes back.
+  var hist = store("dp_hist") || [], daily = dailyFive().map(function (k) { return k.q; });
+  var lastSeen = {}, count = {}, pair = {};
+  hist.forEach(function (round, ri) {
+    round.forEach(function (q) { lastSeen[q] = ri; count[q] = (count[q] || 0) + 1; });
+    round.forEach(function (a) { round.forEach(function (b) { if (a < b) pair[a + "|" + b] = (pair[a + "|" + b] || 0) + 1; }); });
+  });
+  var n = hist.length, pool = BANKP.filter(function (k) { return daily.indexOf(k.q) < 0; });
+  function weight(k, picked) {
+    var w;
+    if (lastSeen[k.q] === undefined) w = 1;
+    else { var ago = n - lastSeen[k.q]; w = ago <= 2 ? 0 : Math.min(1, 0.04 * ago) / (1 + (count[k.q] || 0)); }
+    picked.forEach(function (p) {
+      var key = p.q < k.q ? p.q + "|" + k.q : k.q + "|" + p.q;
+      if (pair[key]) w *= Math.pow(0.08, pair[key]);
+      if (p.cat === k.cat) w *= 0.25;
+    });
+    return w;
   }
-  var five = pickFive(shuffled(fresh, Math.random));
-  store("dp_seen", seen.concat(five.map(function (k) { return k.q; })));
-  return five;
+  var five = [];
+  while (five.length < 5) {
+    var cand = pool.filter(function (k) { return five.indexOf(k) < 0; }), ws = cand.map(function (k) { return weight(k, five); });
+    var tot = ws.reduce(function (s, x) { return s + x; }, 0), pick = null;
+    if (tot <= 0) pick = cand[Math.floor(Math.random() * cand.length)];
+    else { var r = Math.random() * tot; for (var i = 0; i < cand.length; i++) { r -= ws[i]; if (r <= 0) { pick = cand[i]; break; } } if (!pick) pick = cand[cand.length - 1]; }
+    five.push(pick);
+  }
+  hist.push(five.map(function (k) { return k.q; }));
+  store("dp_hist", hist.slice(-60));
+  return shuffled(five, Math.random);
 }
 var TIERS = [
   { name: "Saved", icon: "🧤", pts: 0, goal: false, ball: [0, -112], keep: [0, 0] },
