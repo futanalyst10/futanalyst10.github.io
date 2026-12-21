@@ -25,7 +25,19 @@ def esc(s):
     return html.escape(str(s or ""), quote=True)
 
 
+def body_html(body):
+    out = []
+    for x in re.split(r"\n{2,}", body or ""):
+        m = re.match(r"^(#{2,3})\s+(.+)$", x.strip())
+        if m:
+            out.append(('<h3 class="sub">%s</h3>' if len(m.group(1)) == 2 else '<h4 class="pick">%s</h4>') % esc(m.group(2)))
+        else:
+            out.append("<p>%s</p>" % esc(x).replace("\n", "<br>"))
+    return "".join(out)
+
+
 def describe(body, n=155):
+    body = re.sub(r"(?m)^#{2,3}\s+.*$", "", body or "")
     t = re.sub(r"\s+", " ", body or "").strip()
     if len(t) <= n:
         return t
@@ -85,7 +97,7 @@ def main():
             '<script>window.__SLUG__ = %s;</script>' % json.dumps(slug),
             "<title>%s · futanalyst10</title>" % esc(title),
         ])
-        paras = "".join("<p>%s</p>" % esc(x).replace("\n", "<br>") for x in re.split(r"\n{2,}", p.get("body") or ""))
+        paras = body_html(p.get("body"))
         pre_article = ('<article class="story"><div class="meta"><span class="chip kind">Decrypting Fútbol</span>'
                        '<span class="chip">%s</span><span>By Juan Pablo Baquero</span></div>'
                        '<h1 class="story-h">%s</h1><div class="body story-body">%s</div></article>') % (esc(league), esc(title), paras)
