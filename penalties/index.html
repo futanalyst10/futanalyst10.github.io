@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daily Penalties · futanalyst10</title>
-<meta name="description" content="Five football questions a day from Europe's top five leagues and the Champions League. Obvious answers get saved. Ball knowledge finds the corner.">
+<meta name="description" content="Five football questions a day, from the Premier League to the World Cup. Obvious answers get saved. Ball knowledge finds the corner.">
 <link rel="canonical" href="https://futanalyst.com/penalties/">
 <meta property="og:title" content="Daily Penalties · futanalyst10">
 <meta property="og:description" content="Five football questions a day. Obvious answers get saved. Ball knowledge finds the corner.">
@@ -22,11 +22,12 @@
   .brand { font-weight: 800; letter-spacing: -.04em; font-size: 20px; color: var(--stone); text-decoration: none; text-transform: uppercase; }
   .day { font-size: 14px; color: var(--muted); font-weight: 600; }
   body.playing .top { display: none; }
-  .rig { position: relative; border: 1px solid var(--line); background: #000; }
+  .rig { position: relative; border: 1px solid var(--line); background: #000; overflow: hidden; }
   canvas { display: block; width: 100%; }
   #scene { image-rendering: auto; }
   #board { background: #0b0805; border-top: 3px solid #15120e; }
   .controls { margin-top: 12px; }
+  .fine { margin: -2px 0 10px; font-size: 13px; line-height: 1.35; color: var(--stone); }
   .row { display: flex; gap: 8px; }
   #answer { flex: 1; min-width: 0; height: 52px; padding: 0 14px; border: 1px solid #3a2c17; border-radius: 0; background: #0f0a04; color: var(--amber);
     font: 800 20px/1 "Hanken Grotesk", sans-serif; letter-spacing: .02em; outline: none; caret-color: var(--amber); }
@@ -56,6 +57,8 @@
   @media (prefers-reduced-motion: reduce) { #answer.nope { animation: none; } }
   .locker { margin-top: 28px; padding-top: 18px; border-top: 1px solid #1d1b19; }
   body.playing .locker { display: none; }
+  body.tight .wrap { padding-top: 0; } body.tight .controls { margin-top: 8px; } body.tight .fine { margin-bottom: 7px; font-size: 12.5px; line-height: 1.3; }
+  body.tight #answer, body.tight .shoot { height: 46px; }
   .locker h3 { font-size: 15px; margin: 0; color: var(--stone); font-weight: 600; }
   .locker h4 { font-size: 13px; margin: 16px 0 8px; color: var(--muted); font-weight: 600; }
   .lk-stats { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
@@ -85,9 +88,10 @@
         <span>❌ <b>Miss</b> 0</span><span>🧤 <b>Saved</b> 0</span><span>⚽ <b>Middle</b> 40</span>
         <span>↘️ <b>Corner</b> 70</span><span>🔥 <b>Top bins</b> 100</span><span>👑 <b>Panenka</b> 200</span>
       </div>
-      <p class="note">Five questions, 25 seconds each. A name that isn't on the list doesn't count, so keep guessing until the clock runs out. Run out of time and it's a miss. The answer everyone says gets saved. The rarer your pick, the better the shot.</p>
+      <p class="note">Five questions, 25 seconds each. A name that isn't on the list doesn't count, so keep guessing until the clock runs out. Run out of time and it's a miss. The answer everyone says gets saved. The rarer your pick, the better the shot. Answers cover football up to December 2026.</p>
     </div>
     <div id="cGame" hidden>
+      <p class="fine" id="fine" hidden></p>
       <div class="row"><input id="answer" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Type a name" enterkeyhint="go"><button class="shoot" id="bShoot">Shoot</button></div>
     </div>
     <div id="cEnd" hidden>
@@ -106,65 +110,125 @@
     <h4>Kits</h4><div class="lk-row" id="lkKits"></div>
   </section>
 </div>
-<script src="bank.js"></script>
+<script src="questions.js"></script>
 <script>
 "use strict";
-/* ---------------- answers (same matching as the live game) ---------------- */
-function norm(s){var t=(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/ø/g,"o").replace(/ß/g,"ss").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
-  t=t.replace(/\butd\b/g,"united").replace(/^man /,"manchester ").replace(/munchen|muenchen/g,"munich");
+/* ---------------- answers ---------------- */
+var LET={"ø":"o","ß":"ss","ł":"l","đ":"d","ı":"i","æ":"ae","œ":"oe","ð":"d","þ":"th","ħ":"h","ŋ":"n"};
+function norm(s){var t=(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[øßłđıæœðþħŋ]/g,function(c){return LET[c];})
+  .replace(/['’‘`´]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").replace(/ and /g," ").trim();
+  t=t.replace(/\butd\b/g,"united").replace(/^man /,"manchester ").replace(/munchen|muenchen/g,"munich").replace(/\bst\b/g,"saint");
   if(t==="manchester u"||t==="manu"||t==="mufc")t="manchester united";return t;}
-function parse(k){var list=k.a.split(";").map(function(x){var p=x.split(":");return{name:p[0],tier:+p[1],keys:[p[0]].concat(p[2]?p[2].split(","):[])};});
-  var last={};list.forEach(function(e){var w=norm(e.name).split(" "),l=w[w.length-1];if(w.length>1&&l.length>2)last[l]=(last[l]||0)+1;});
-  var ex={};list.forEach(function(e){e.keys=e.keys.map(norm);e.keys.forEach(function(k){ex[k]=(ex[k]||0)+1;});});
-  list.forEach(function(e){var w=norm(e.name).split(" "),l=w[w.length-1];if(w.length>1&&last[l]===1&&!ex[l])e.keys.push(l);});
-  return{cat:k.c,q:k.q,a:list,since:k.since};}
+/* German-style spellings: Mueller, Oezil, Odegaard/Oedegaard */
+function norm2(s){return norm((s||"").normalize("NFC").replace(/[üÜ]/g,"ue").replace(/[öÖøØ]/g,"oe").replace(/[äÄ]/g,"ae").replace(/[åÅ]/g,"aa").replace(/[đĐ]/g,"dj"));}
 function lev(a,b){if(Math.abs(a.length-b.length)>3)return 9;var d=[],i,j;for(i=0;i<=a.length;i++)d[i]=[i];for(j=0;j<=b.length;j++)d[0][j]=j;
   for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}return d[a.length][b.length];}
 function allow(n){return n<=4?0:n<=8?1:n<=12?2:3;}
 var FILLER=/^(fc|ac|as|afc|cf|sc|the|club|real club) | (fc|cf|afc)$/g;function squash(s){return s.replace(FILLER,"").replace(/ /g,"");}
-function find(kick,text){var t=norm(text);if(!t)return null;var ts=squash(t),best=null,bd=99,tie=false;
-  for(var i=0;i<kick.a.length;i++){var e=kick.a[i];for(var k=0;k<e.keys.length;k++){var key=e.keys[k];if(key===t||squash(key)===ts)return e;var d=lev(ts,squash(key));
-  if(d<=allow(squash(key).length)){if(d<bd){best=e;bd=d;tie=false;}else if(d===bd&&best!==e)tie=true;}}}return tie?null:best;}
-var BANKP=(window.BANK||[]).map(parse);
+/* spellings that sound the same count as the same: z/s, y/i, double letters, ph/f */
+function fold(s){return s.replace(/ph/g,"f").replace(/z/g,"s").replace(/y/g,"i").replace(/ck/g,"k").replace(/(.)\1+/g,"$1");}
+var GEN={junior:1,jr:1,filho:2,neto:2,ii:1,iii:1};
+var PART={van:1,der:1,den:1,de:1,la:1,le:1,di:1,del:1,da:1,dos:1,do:1,el:1,al:1,ten:1,ter:1,st:1,saint:1,mac:1,ben:1,jr:1,junior:1};
+var NICKN={mike:"michael",mikey:"michael",mick:"michael",bill:"william",billy:"william",bob:"robert",bobby:"robert",tony:"anthony",jim:"james",jimmy:"james",jamie:"james",harry:"harold",ted:"edward",eddie:"edward",joe:"joseph",joey:"joseph",jon:"jonathan",johnny:"john",jack:"john",pat:"patrick",paddy:"patrick",dick:"richard",ricky:"richard",dave:"david",davy:"david",steve:"stephen",andy:"andrew",drew:"andrew",kenny:"kenneth",ken:"kenneth",gerry:"gerard",larry:"lawrence",ron:"ronald",ronnie:"ronald",charlie:"charles",chuck:"charles",fred:"frederick",freddie:"frederick",frank:"francis",hugh:"hugo",liam:"william",nacho:"ignacio",paco:"francisco",pepe:"jose",kiko:"francisco",quique:"enrique",kike:"enrique",javi:"javier",xavi:"xavier",dani:"daniel",danny:"daniel",rafa:"rafael",santi:"santiago",manu:"manuel",manolo:"manuel",sasha:"aleksandr",toni:"antonio",beto:"roberto",berto:"alberto",gigi:"luigi",pippo:"filippo",guti:"jose",lucho:"luis",cata:"daniel",kily:"cristian",tommy:"thomas",tom:"thomas",uli:"ulrich",sepp:"josef",jupp:"josef",rudi:"rudolf",kostas:"konstantinos",costas:"konstantinos",stelios:"stylianos",takis:"panagiotis",fanis:"theofanis",vangelis:"evangelos",giourkas:"georgios",stathis:"efstathios",sakis:"athanasios",sandro:"alessandro",enzo:"vincenzo",tino:"faustino",izzy:"isaiah",zeki:"ezekiel",momo:"mohamed",mo:"mohamed",tosin:"oluwatosin",mitch:"mitchell",nick:"nicholas",nicky:"nicholas",alf:"alfred",bert:"albert",geoff:"jeffrey",jeff:"jeffrey",geoffrey:"jeffrey",phil:"philip",ali:"alistair",stan:"stanley",les:"leslie",len:"leonard",lenny:"leonard",tim:"timothy",matt:"matthew",ollie:"oliver",vinny:"vincent",dom:"dominic",zak:"zachary",zac:"zachary",gio:"giovanni",beppe:"giuseppe",pep:"josep",chus:"jesus",chema:"jose",pepito:"jose",perico:"pedro",kun:"sergio",nando:"fernando",lalo:"eduardo",memo:"guillermo",cesc:"francesc",xisco:"francisco",curro:"francisco",fran:"francisco",patxi:"francisco",txema:"jose",josh:"joshua",ben:"benjamin",sam:"samuel",dan:"daniel",vlad:"vladimir",misha:"mikhail",dima:"dmitri",kolya:"nikolai",zeca:"jose",ze:"jose",tete:"jose"};
+function sameFirst(a,b){ /* do two first names go together? T / Thierry, Dani / Daniel, Mike / Michael */
+  if(a===b)return true;if(b.indexOf(a)===0||a.indexOf(b)===0)return true;
+  var i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;if(i>=3)return true;
+  if((NICKN[a]||a)===(NICKN[b]||b))return true;
+  return a.length>=5&&b.length>=5&&a[0]===b[0]&&lev(a,b)<=2;}
+/* ---------------- the bank ---------------- */
+var RAW=window.BANK,TBL={P:null,T:null};
+function tbl(k){if(!TBL[k])TBL[k]=(k==="P"?RAW.people:RAW.things).split(";").map(function(x){var p=x.split("|");return{name:p[0],al:p[1]?p[1].split(","):[]};});return TBL[k];}
+var QN=RAW.q.length,META=RAW.q.map(function(s,i){var p=s.split("~");return{i:i,id:p[0],cat:RAW.cats[+p[1]],kind:p[2],ease:+p[3],q:p[4],fine:p[5],until:p[6],tab:p[7],raw:p[8]};});
+function subj(q){ /* clubs, countries and people named in a question */
+  var o={},SY={French:"France",Brazilian:"Brazil",Argentine:"Argentina",Dutch:"Netherlands",Spanish:"Spain",Spaniard:"Spain",German:"Germany",Italian:"Italy",Portuguese:"Portugal",English:"England",American:"USA",Mexican:"Mexico",Colombian:"Colombia",Scot:"Scotland",Japanese:"Japan",Uruguayan:"Uruguay",Croatian:"Croatia",Paris:"PSG"};(q.replace(/'s\b/g,"").match(/[A-ZÀ-Ý][A-Za-zÀ-ÿ]*(?:-[A-Za-zÀ-ÿ]+)*/g)||[]).forEach(function(w){if(!SKIP[w])o[w==="United"||w==="City"?"":SY[w]||w]=1;});delete o[""];return Object.keys(o);}
+var SKIP={};"Name A An The Premier League Champions World Cup La Liga Serie Ligue Bundesliga European Euro Euros Europe Copa América Africa Nations No Ballon Or FA Final Player UEFA Europa Conference Golden Boot Gold Manager PFA MLS MX Olympic Real San De Old".split(" ").forEach(function(w){SKIP[w]=1;});
+META.forEach(function(m){m.sub=subj(m.q);});
+function ids(raw){return raw.split(".").map(function(g){var o=[];for(var i=0;i<g.length;i+=3)o.push(parseInt(g.substr(i,3),36));return o;});}
+function kick(i){ /* open one question */
+  var m=META[i];if(m.a)return m;var T=tbl(m.tab),a=[];
+  ids(m.raw).forEach(function(g,t){g.forEach(function(x){var r=T[x];a.push({name:r.name,tier:t,al:r.al,x:x});});});m.a=a;return m;}
+/* everything the game knows about names, built the first time someone answers */
+var KNOW=null;
+function know(){if(KNOW)return KNOW;var full={},star={},first={};
+  tbl("P").forEach(function(r,i){var n=norm(r.name),w=n.split(" ");full[n]=1;if(w.length>1){first[w[0]]=(first[w[0]]||0)+1;if(i<RAW.stars)star[w[w.length-1]]=1;}else star[n]=1;r.al.forEach(function(z){if(i<RAW.stars)full[norm(z)]=1;});});
+  var things={};tbl("T").forEach(function(r){things[norm(r.name)]=1;r.al.forEach(function(z){things[norm(z)]=1;});});RAW.block.split(";").forEach(function(z){things[norm(z)]=1;});
+  return KNOW={full:full,star:star,first:first,things:things};}
+function prep(k){ /* search keys for one question: strong keys first, best answer for a shared key is the most obvious one */
+  if(k.key)return;var key={},list=[];
+  function put(s,e,w){if(!s)return;if(!(s in key)||(w<key[s].w)||(w===key[s].w&&e.tier<key[s].e.tier))key[s]={e:e,w:w};}
+  k.a.forEach(function(e){var n=norm(e.name),n2=norm2(e.name),w=n.split(" ");e.w=w;e.w2=n2!==n?n2.split(" "):null;
+    put(n,e,0);put(n.replace(/ /g,""),e,0);put(squash(n),e,1.5);if(n2!==n)put(n2,e,0);
+    e.al.forEach(function(z){var y=norm(z);put(y,e,1);put(y.replace(/ /g,""),e,1);put(squash(y),e,1.6);if(k.tab==="P"&&w.length>1&&y.indexOf(" ")<0){put(w[0]+" "+y,e,1.7);put(w[0]+y,e,1.7);}});
+    list.push([squash(n),e,w.length>1]);if(n2!==n)list.push([squash(n2),e,w.length>1]);e.al.forEach(function(z){var y=norm(z);if(y.length>4)list.push([squash(y),e,y.indexOf(" ")>0]);});
+    if(k.tab==="P"&&w.length>1){var i=w.length-1;while(i>0&&(GEN[w[i]]===1||(GEN[w[i]]===2&&i>1))){if(w[i].length>3)put(w[i],e,3);i--;}var l=w[i];
+      if(l.length>1){put(l,e,2);if(l.length>4)list.push([l,e,false]);if(n2!==n){var l2=n2.split(" ")[i];if(l2)put(l2,e,2);}}
+      if(i>=2){put(w.slice(i-1,i+1).join(" "),e,2);put(w.slice(i-1,i+1).join(""),e,2);if(w.slice(i-1,i+1).join("").length>6)list.push([w.slice(i-1,i+1).join(""),e,false]);}
+      if(i>=3){put(w.slice(i-2,i+1).join(" "),e,2);put(w.slice(i-2,i+1).join(""),e,2);}
+      if(w[0].length>3&&know().first[w[0]]<=3)put(w[0],e,3);}
+  });k.key=key;k.list=list;}
+function inn(a,b){return a.every(function(x){return b.indexOf(x)>=0;});}
+function alike(a,b){ /* Dias / Diaz, Luis / Luiz, Cambiaso / Cambiasso */
+  if(a[0]!==b[0])return false;if(Math.min(a.length,b.length)<5)return a.replace(/z/g,"s")===b.replace(/z/g,"s");return fold(a)===fold(b);}
+function find(k,text){prep(k);var t=norm(text);if(!t)return null;var ts=squash(t),tj=t.replace(/ /g,""),K=know(),w=t.split(" "),best=null,i,e,h;
+  var P=k.tab==="P",other=P?K.full[t]:K.things[t]; /* other: the full name of somebody (or some club) we know */
+  h=k.key[t]||k.key[tj]||k.key[norm2(text)];if(h&&!(h.w===3&&other))return h.e;
+  if(other){ /* a different known name: only a spelling that sounds the same will do */
+    if(!P||w.length>1)return null;
+    for(var s0 in k.key){h=k.key[s0];if((h.w===0||h.w===2)&&alike(s0,t)&&(!best||h.e.tier<best.tier))best=h.e;}
+    return best;}
+  h=k.key[ts];if(h&&h.w<3)return h.e;
+  if(P&&w.length>1){
+    /* same words in another order, or part of a longer name (Heung-min Son, Giovani Santos) */
+    if(!w.every(function(x){return PART[x];}))for(i=0;i<k.a.length;i++){e=k.a[i];if(e.w.length>1&&(!best||e.tier<best.tier)&&(inn(w,e.w)||inn(e.w,w)||(e.w2&&(inn(w,e.w2)||inn(e.w2,w)))))best=e;}
+    if(best)return best;
+    /* first name shortened or spelled another way, surname right */
+    var bs=99;for(i=0;i<k.a.length;i++){e=k.a[i];if(e.w.length<2)continue;for(var c=1;c<w.length;c++){var last=w.slice(c).join(" "),el=e.w.slice(-(w.length-c)).join(" "),el2=e.w2?e.w2.slice(-(w.length-c)).join(" "):el;
+      if(last.length>1&&(last===el||last===el2||alike(last,el))&&e.w.length>w.length-c&&sameFirst(w[0],e.w[0])){var r=Math.min(3,lev(w[0],e.w[0]))*10+e.tier;if(r<bs){bs=r;best=e;}break;}}}
+    if(best)return best;}
+  if(P&&w.length===1&&K.star[t]){
+    for(var s1 in k.key){h=k.key[s1];if((h.w===0||h.w===2)&&alike(s1,t)&&(!best||h.e.tier<best.tier))best=h.e;}
+    return best;}
+  var bd=99;
+  k.list.forEach(function(x){var key=x[0],a=allow(key.length);if(!a||Math.abs(key.length-ts.length)>a)return;if(ts[0]!==key[0]&&(key.length<=6||x[2]))return;
+    var d=lev(ts,key);if(d>1&&key.length>=6&&alike(key,ts))d=1;if(d>a)return;
+    if(P&&w.length>1&&x[2]){ /* both names given: the surname has to be close on its own, so Gary Neville is not Phil Neville */
+      var ew=x[1].w,el=ew[ew.length-1],wl=w[w.length-1];if(ew.length===w.length&&(lev(wl,el)>allow(Math.max(el.length,5))||!(sameFirst(w[0],ew[0])||lev(w[0],ew[0])<=1)))return;}
+    if(ts[0]!==key[0])d+=.5;if(d>=1&&ts.length===key.length&&ts.split("").sort().join("")===key.split("").sort().join(""))d-=.5;if(key===squash(x[1].w.join(" ")))d-=.1;if(d<bd||(d===bd&&x[1].tier<best.tier)){best=x[1];bd=d;}});
+  /* Pedro Rodriguez for Pedro, Willian Borges for Willian */
+  if(!best&&P&&w.length>1&&w[0].length>3){h=k.key[w[0]];if(h&&h.w===0&&h.e.w.length===1)return h.e;}
+  return best;}
+/* ---------------- which questions come up ---------------- */
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function shuffled(a,r){var x=a.slice();for(var i=x.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=x[i];x[i]=x[j];x[j]=t;}return x;}
-function pickFive(o){var out=[],c={};o.forEach(function(k){if(out.length<5&&!c[k.cat]){out.push(k);c[k.cat]=1;}});o.forEach(function(k){if(out.length<5&&out.indexOf(k)<0)out.push(k);});return out;}
 var TODAY=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(new Date()),LAUNCH="2026-12-14";
 var DAYNO=Math.round((Date.parse(TODAY)-Date.parse(LAUNCH))/864e5)+1;
-function dailyFive(){var s=0;for(var i=0;i<TODAY.length;i++)s=s*31+TODAY.charCodeAt(i)|0;return pickFive(shuffled(BANKP.filter(function(k){return !k.since||k.since<=TODAY;}),rng(s)));}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
-function unlimitedFive() {
-  // Weighted draw: fresh questions are most likely, recent ones are rare (never the last two rounds),
-  // and questions that already appeared together are pushed apart so the same set never comes back.
-  var hist = store("dp_hist") || [], daily = dailyFive().map(function (k) { return k.q; });
-  var lastSeen = {}, count = {}, pair = {};
-  hist.forEach(function (round, ri) {
-    round.forEach(function (q) { lastSeen[q] = ri; count[q] = (count[q] || 0) + 1; });
-    round.forEach(function (a) { round.forEach(function (b) { if (a < b) pair[a + "|" + b] = (pair[a + "|" + b] || 0) + 1; }); });
-  });
-  var n = hist.length, pool = BANKP.filter(function (k) { return daily.indexOf(k.q) < 0; });
-  function weight(k, picked) {
-    var w;
-    if (lastSeen[k.q] === undefined) w = 1;
-    else { var ago = n - lastSeen[k.q]; w = ago <= 2 ? 0 : Math.min(1, 0.04 * ago) / (1 + (count[k.q] || 0)); }
-    picked.forEach(function (p) {
-      var key = p.q < k.q ? p.q + "|" + k.q : k.q + "|" + p.q;
-      if (pair[key]) w *= Math.pow(0.08, pair[key]);
-      if (p.cat === k.cat) w *= 0.25;
-    });
-    return w;
-  }
-  var five = [];
-  while (five.length < 5) {
-    var cand = pool.filter(function (k) { return five.indexOf(k) < 0; }), ws = cand.map(function (k) { return weight(k, five); });
-    var tot = ws.reduce(function (s, x) { return s + x; }, 0), pick = null;
-    if (tot <= 0) pick = cand[Math.floor(Math.random() * cand.length)];
-    else { var r = Math.random() * tot; for (var i = 0; i < cand.length; i++) { r -= ws[i]; if (r <= 0) { pick = cand[i]; break; } } if (!pick) pick = cand[cand.length - 1]; }
-    five.push(pick);
-  }
-  hist.push(five.map(function (k) { return k.q; }));
-  store("dp_hist", hist.slice(-60));
-  return shuffled(five, Math.random);
+/* The daily is a fixed plan: every question once before any comes back, a different mix of question types every day. */
+function dailyIds(n){var L=RAW.days.length/10;n=Math.max(0,n);if(n>=L)n=RAW.loop+(n-L)%(L-RAW.loop);var o=[];for(var i=0;i<5;i++)o.push(parseInt(RAW.days.substr(n*10+i*2,2),36));return o;}
+function dailyFive(){return dailyIds(DAYNO-1).map(kick);}
+/* Questions this player has been shown, longest ago first. */
+var SEEN=null;
+function qhash(s){var h=0;for(var i=0;i<s.length;i++)h=(Math.imul(h,31)+s.charCodeAt(i))>>>0;return h.toString(36);}
+function seen(){if(SEEN)return SEEN;SEEN=store("dp_seen");if(SEEN)return SEEN;SEEN=[];
+  var map={};RAW.old.split(",").forEach(function(h,i){map[h]="o"+i;}); /* history from before the bank grew */
+  (store("dp_hist")||[]).forEach(function(r){r.forEach(function(q){var id=map[qhash(q)];if(id)markSeen(id,true);});});
+  for(var n=0;n<DAYNO;n++){var d=store("dp_day_"+new Date(Date.parse(LAUNCH)+n*864e5).toISOString().slice(0,10));if(d&&d.res)dailyIds(n).slice(0,d.res.length).forEach(function(i){markSeen(META[i].id,true);});}
+  store("dp_seen",SEEN);return SEEN;}
+function markSeen(id,quiet){var s=SEEN||seen(),j=s.indexOf(id);if(j>=0)s.splice(j,1);s.push(id);if(!quiet)store("dp_seen",s);}
+/* Unlimited: nothing comes back until about 70% of the bank has been played since, never a question from the next four weeks of dailies,
+   and a question that does come back never brings the same company as last time. */
+function unlimitedFive(){
+  var soon={},pos={},i;for(i=0;i<29;i++)dailyIds(DAYNO-1+i).forEach(function(x){soon[x]=1;});
+  seen().forEach(function(id,j){pos[id]=j;});
+  var all=META.filter(function(m){return !soon[m.i]&&!(m.until&&TODAY>m.until);}),fresh=all.filter(function(m){return !(m.id in pos);});
+  var want=Math.floor(all.length*.3);if(fresh.length<want)fresh=fresh.concat(all.filter(function(m){return m.id in pos;}).sort(function(a,b){return pos[a.id]-pos[b.id];}).slice(0,want-fresh.length));
+  var best=null,bs=-99;
+  for(var t=0;t<80&&bs<8;t++){var five=[],cat={},kd={},sub={},e=0,h=0;
+    shuffled(fresh,Math.random).some(function(m){if(cat[m.cat]||(kd[m.kind]||0)>1||m.sub.some(function(w){return sub[w];})||(m.id in pos&&five.some(function(p){return p.id in pos&&Math.abs(pos[p.id]-pos[m.id])<5;})))return false;
+      five.push(m);cat[m.cat]=1;kd[m.kind]=(kd[m.kind]||0)+1;m.sub.forEach(function(w){sub[w]=1;});if(m.ease===1)e++;if(m.ease===3)h++;return five.length===5;});
+    if(five.length<5)continue;var s=Object.keys(kd).length*2-Math.max(0,h-1)*3-(e?0:3)-Math.max(0,e-3)*2;if(s>bs){bs=s;best=five;}}
+  if(!best)best=shuffled(all,Math.random).slice(0,5);
+  return shuffled(best,Math.random).sort(function(a,b){return a.ease-b.ease;}).map(function(m){return kick(m.i);});
 }
 var TIERS=[{n:"SAVED",e:"🧤",g:"\u0001",p:0},{n:"MIDDLE",e:"⚽",g:"\u0002",p:40},{n:"CORNER",e:"↘️",g:"\u0003",p:70},{n:"TOP BINS",e:"🔥",g:"\u0004",p:100},{n:"PANENKA",e:"👑",g:"\u0005",p:200}];
 var MISS={n:"MISS",e:"❌",g:"\u0006",p:0};
@@ -187,7 +251,7 @@ Y:"10001 10001 10001 01010 00100 00100 00100",Z:"11111 00001 00010 00100 01000 1
 "\u0001":"01010 10101 10101 11111 11111 01110 01110","\u0002":"01110 10101 11011 10101 11011 10101 01110","\u0003":"11000 11100 01110 00111 00011 00111 01111",
 "\u0004":"00100 00110 01110 01111 11111 11111 01110","\u0005":"00000 10101 10101 11111 11111 11111 00000","\u0006":"10001 01010 00100 01010 10001 00000 00000"};
 for(var ch in F)F[ch]=F[ch].split(" ").map(function(r){return parseInt(r,2);});
-function clean(s){return (s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[øØ]/g,"o").replace(/ß/g,"ss").replace(/[’‘]/g,"'").toUpperCase();}
+function clean(s){return (s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[øØ]/g,"o").replace(/[łŁ]/g,"l").replace(/[đĐðÐ]/g,"d").replace(/ı/g,"i").replace(/[æÆ]/g,"ae").replace(/[œŒ]/g,"oe").replace(/[þÞ]/g,"th").replace(/ß/g,"ss").replace(/[’‘]/g,"'").replace(/[–—]/g,"-").toUpperCase();}
 function textW(s,sc){return s.length*6*(sc||1)-(sc||1);}
 
 /* ---------------- LED board ---------------- */
@@ -531,14 +595,14 @@ function renderBoard(now){clr();var s=B;
     else put("> "+typed+cur,3,BR-10,1,1);return;}
   if(s.mode==="result"){var t=s.t,age=(now-s.t0)/1000,v=t.p>=100||t===MISS?(Math.floor(now/120)%2?2:1):1;if(t===MISS)v=Math.floor(now/160)%2?3:1;
     var word=t.g+" "+t.n;var sc=textW(clean(word),2)<=BC-6?2:1;putC(word,8,sc,v);
-    putC(s.name?s.name:(t===MISS?"NOT ON THE LIST":""),38,1,2);putC(t.p?"+"+t.p+" PTS":"0 PTS",51,1,1);return;}
+    var nl=wrap(s.name?s.name:(t===MISS?"NOT ON THE LIST":""),25).slice(0,2);nl.forEach(function(l,i){putC(l,nl.length>1?33+i*9:38,1,2);});putC(t.p?"+"+t.p+" PTS":"0 PTS",nl.length>1?54:51,1,1);return;}
   if(s.mode==="end"){putC("FULL TIME",4,2,1);var icons=s.res.map(function(r){return r.t.g;}).join(" ");putC(icons,27,1,2);putC(s.pts+" PTS  *  "+s.goals+"/5 SCORED",42,1,1);
     putC(s.daily?"COME BACK AT MIDNIGHT":"UNLIMITED MODE",56,1,1);}}
 
 
 /* ---------------- game flow ---------------- */
 var $=function(id){return document.getElementById(id);},DAY=[],st=null,MODE="daily",timer=0,busy=false;
-function ui(which){["cIntro","cGame","cEnd"].forEach(function(id){$(id).hidden=id!==which;});document.body.classList.toggle("playing",which==="cGame");}
+function ui(which){["cIntro","cGame","cEnd"].forEach(function(id){$(id).hidden=id!==which;});document.body.classList.toggle("playing",which==="cGame");fit();}
 function loadDay(){var s=store("dp_day_"+TODAY);if(!s||!s.res)return s;
   /* the old live game saved {res:[{ti,name}],done}; turn that into this game's format */
   if(s.i===undefined){var D=dailyFive();s={i:s.res.length,done:!!s.done,res:s.res.map(function(r,j){var t=r.ti>=0?TIERS[r.ti]:MISS;return{q:D[j]?D[j].q:"",a:r.name||"",name:r.name||"",tier:r.ti,t:t};})};}
@@ -547,8 +611,14 @@ function start(mode){sfx.init();MODE=mode;
   if(mode==="daily"){var saved=loadDay();DAY=dailyFive();if(saved&&saved.done){st=saved;return finish(true);}st=saved||{i:0,res:[]};}
   else{DAY=unlimitedFive();st={i:0,res:[]};}
   ui("cGame");next();}
+function fit(){var vv=window.visualViewport,sc=$("scene"),g=$("cGame"),crop=0,play=vv&&!g.hidden;
+  document.body.classList.toggle("tight",!!(play&&vv.height<520));
+  if(play){var full=sc.clientWidth*H/W,t=vv.height<520;crop=Math.max(0,Math.min(full*.3,full+board.clientHeight+g.offsetHeight+(t?20:40)-vv.height));}
+  sc.style.marginTop=crop>1?-Math.round(crop)+"px":"";}
+if(window.visualViewport)window.visualViewport.addEventListener("resize",function(){fit();});
 function resetScene(){S.hand=null;S.shot=null;S.taker={mode:"idle",t0:S.t};S.keeper={mode:"ready",t0:S.t,dir:0};}
-function next(){resetScene();if(st.i>=DAY.length)return finish();var k=DAY[st.i];B={mode:"kick",i:st.i,q:k.q,typed:"",deadline:performance.now()+25000};$("answer").value="";
+function next(){resetScene();if(st.i>=DAY.length)return finish();var k=DAY[st.i];B={mode:"kick",i:st.i,q:k.q,typed:"",deadline:performance.now()+25000};$("answer").value="";markSeen(k.id);
+  var what=/^Name (?:a|an|one)(?: [^ ]+){0,3}? (club|country|city|ground)\b/.exec(k.q);$("answer").placeholder=what?"Type a "+what[1]:"Type a name";$("fine").textContent=k.fine;$("fine").hidden=!k.fine;fit();
   $("answer").disabled=false;$("bShoot").disabled=false;busy=false;try{$("answer").focus({preventScroll:true});}catch(e){}
   clearInterval(timer);timer=setInterval(function(){if(!busy&&performance.now()>=B.deadline)shoot(true);},200);}
 function shoot(timeout){if(busy)return;var k=DAY[st.i],txt=$("answer").value.trim();if(!txt&&!timeout)return;busy=true;clearInterval(timer);sfx.init();
